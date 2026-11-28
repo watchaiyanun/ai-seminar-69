@@ -1030,21 +1030,22 @@
     </footer>
   </main>
 
-  <!-- ==================== MODAL: STAFF UNLOCK PIN ==================== -->
+  <!-- ==================== MODAL: STAFF UNLOCK PIN (ซ่อนข้อความใบ้รหัสผ่าน) ==================== -->
   <div id="staff-unlock-modal" onclick="closeStaffUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border-2 border-indigo-600">
       <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center mx-auto">
         <i data-lucide="shield-check" class="w-6 h-6"></i>
       </div>
       <div class="space-y-1">
-        <h3 class="text-base font-extrabold text-slate-900">เข้าสู่โหมดเจ้าหน้าที่ (ดูได้ทุกบัตร)</h3>
-        <p class="text-xs text-slate-500">กรอกรหัสผ่านเจ้าหน้าที่เพื่อเปิดใช้งานแถบค้นหา สลับดูบัตรทุกใบ และคุมรอบหมุนเวียน</p>
+        <h3 class="text-base font-extrabold text-slate-900">เข้าสู่โหมดเจ้าหน้าที่ (เฉพาะคณะทำงาน)</h3>
+        <p class="text-xs text-slate-500">กรุณาระบุรหัสผ่านที่ได้รับจากกองอำนวยการสัมมนา เพื่อเปิดโหมดตรวจสอบบัตรและคุมรอบหมุนเวียน</p>
       </div>
-      <form onsubmit="submitStaffPin(event)" class="space-y-3">
-        <input type="password" id="staff-pin-input" inputmode="numeric" maxlength="10" placeholder="กรอกรหัสเจ้าหน้าที่ (2569)" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 text-center font-mono text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+      <form onsubmit="submitStaffPin(event)" class="space-y-3" autocomplete="off">
+        <input type="password" id="staff-pin-input" name="staff_passcode_field" autocomplete="new-password" inputmode="numeric" maxlength="16" placeholder="กรอกรหัสผ่านเจ้าหน้าที่" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 text-center font-mono text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+        <p id="staff-pin-error" class="hidden text-[11px] font-bold text-rose-600"></p>
         <div class="flex gap-2">
           <button type="button" onclick="closeStaffUnlockModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">ยกเลิก</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm">ปลดล็อก</button>
+          <button type="submit" id="staff-pin-submit-btn" class="flex-1 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm disabled:opacity-50">ปลดล็อก</button>
         </div>
       </form>
     </div>
@@ -1190,6 +1191,7 @@
     const FALLBACK_PORTAL_URL = "https://watchaiyanun.github.io/ai-seminar-69/portal.html";
     const LINE_GROUP_URL = "https://line.me/R/ti/g/3tdXVYbf4r";
     const LINE_APP_DEEP_LINK = "line://ti/g/3tdXVYbf4r";
+    // เปลี่ยนรหัสผ่านเจ้าหน้าที่ได้ที่นี่ (แนะนำให้เปลี่ยนจากเลข พ.ศ. เป็นรหัส 6 หลักขึ้นไปก่อนวันงาน)
     const STAFF_PASSCODE = "2569";
     const VENUE_WIFI_SSID = "Pinehurst_Guest";
     const VENUE_WIFI_PASS = "12345678";
@@ -1327,6 +1329,10 @@
     let isStaffMode = false;
     let smartSecondaryEvalMode = false;
     let selectedPreviewRound = 0;
+
+    // ป้องกันการเดารหัสผ่านเจ้าหน้าที่ซ้ำๆ (ผิด 5 ครั้ง ล็อกชั่วคราว 30 วินาที)
+    let staffPinFailCount = 0;
+    let staffPinLockedUntil = 0;
 
     let workshopConfig = {
       currentRound: 1,
@@ -1753,7 +1759,6 @@
         lbl2.textContent = 'คลัง Q&A & Export';
         ico2.setAttribute('data-lucide', 'library');
       } else if (isDay3 && isAfternoonTime) {
-        // ผู้เข้าร่วม: วันที่ 2 ธ.ค. บ่าย (นำเสนอผล & ทำแบบประเมิน)
         ctxText.textContent = '🎤 วันที่ 2 ธ.ค. (บ่าย) : นำเสนอผล 5 ประเด็น & ประเมินผล';
         btn1.href = reviewUrl;
         btn1.className = 'py-2.5 px-3 rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 text-white shadow-xs text-xs font-extrabold flex items-center justify-center gap-1.5 transition';
@@ -1766,7 +1771,6 @@
         lbl2.textContent = 'ทำแบบประเมินผล ⭐';
         ico2.setAttribute('data-lucide', 'star');
       } else if (isDay3 && !isAfternoonTime) {
-        // [อัปเกรดจุดที่ 3] ผู้เข้าร่วม: เช้าวันที่ 2 ธ.ค. (ปรับปรุงร่างคำตอบ 5 ประเด็นให้สมบูรณ์)
         ctxText.textContent = wsInfo.assigned
           ? `📝 เช้า 2 ธ.ค. : ปรับปรุงร่าง Q&A เฉพาะหมวดที่ ${wsInfo.baseGroup} (${CAT_SHORT_NAMES[wsInfo.baseGroup] || ''})`
           : '📝 เช้า 2 ธ.ค. : ปรับปรุงร่างคำตอบ Q&A 5 ประเด็นให้สมบูรณ์';
@@ -1781,7 +1785,6 @@
         lbl2.textContent = 'ดูคลัง Q&A ทั้ง 5 หมวด';
         ico2.setAttribute('data-lucide', 'library');
       } else {
-        // ผู้เข้าร่วม: วันแรก (30 พ.ย.) หรือ วันที่ 2 (1 ธ.ค. เช้า–บ่าย)
         const myGrpTag = wsInfo.assigned ? ` • กลุ่มที่ ${wsInfo.baseGroup}` : '';
         if (isDay1) {
           ctxText.textContent = `🗓️ วันที่ 30 พ.ย. (เตรียมใบงานกลุ่มย่อย${myGrpTag})`;
@@ -2090,7 +2093,12 @@
     // ==================== STAFF MODE CONTROLS ====================
     function openStaffUnlockModal() {
       const inp = document.getElementById('staff-pin-input');
+      const errEl = document.getElementById('staff-pin-error');
       if (inp) inp.value = '';
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
       document.getElementById('staff-unlock-modal')?.classList.remove('hidden');
       setTimeout(() => inp?.focus(), 60);
       if (window.lucide) lucide.createIcons();
@@ -2102,11 +2110,47 @@
 
     function submitStaffPin(e) {
       e.preventDefault();
-      const val = String(document.getElementById('staff-pin-input')?.value || '').trim();
-      if (val !== STAFF_PASSCODE) {
-        showToast('รหัสผ่านเจ้าหน้าที่ไม่ถูกต้อง', 'error');
+      const inp = document.getElementById('staff-pin-input');
+      const errEl = document.getElementById('staff-pin-error');
+      const now = Date.now();
+
+      if (now < staffPinLockedUntil) {
+        const waitSec = Math.ceil((staffPinLockedUntil - now) / 1000);
+        if (errEl) {
+          errEl.textContent = `กรอกรหัสผิดหลายครั้ง กรุณารอ ${waitSec} วินาทีแล้วลองใหม่`;
+          errEl.classList.remove('hidden');
+        }
         return;
       }
+
+      const val = String(inp?.value || '').trim();
+      if (val !== STAFF_PASSCODE) {
+        staffPinFailCount++;
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        if (staffPinFailCount >= 5) {
+          staffPinLockedUntil = now + 30000;
+          staffPinFailCount = 0;
+          if (errEl) {
+            errEl.textContent = 'กรอกรหัสไม่ถูกต้องครบ 5 ครั้ง ระบบล็อกชั่วคราว 30 วินาที';
+            errEl.classList.remove('hidden');
+          }
+          showToast('กรอกรหัสไม่ถูกต้องหลายครั้ง กรุณารอ 30 วินาที', 'error');
+        } else {
+          const remain = 5 - staffPinFailCount;
+          if (errEl) {
+            errEl.textContent = `รหัสผ่านไม่ถูกต้อง (เหลือโอกาสอีก ${remain} ครั้ง)`;
+            errEl.classList.remove('hidden');
+          }
+          showToast('รหัสผ่านเจ้าหน้าที่ไม่ถูกต้อง', 'error');
+        }
+        return;
+      }
+
+      staffPinFailCount = 0;
+      staffPinLockedUntil = 0;
       isStaffMode = true;
       safeSessionSet('ai_seminar_staff_mode', 'true');
       closeStaffUnlockModal();
