@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบนำเสนอ 2 หน้าจอ (จอเวที + บทพูดผู้บรรยาย) - แชทบอท AI คู่หูจราจร</title>
+  <title>ระบบนำเสนอ 2 หน้าจอ (ฉบับกระชับ 5 นาที) - แชทบอท AI คู่หูจราจร</title>
 
   <!-- Google Fonts: Prompt -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,21 +43,16 @@
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
 
-    .gold-line {
-      height: 3px;
-      background: linear-gradient(90deg, rgba(212,175,55,0.2) 0%, #F3D478 30%, #D4AF37 50%, #F3D478 70%, rgba(212,175,55,0.2) 100%);
-    }
-
     /* แอนิเมชันเปลี่ยนสไลด์นุ่มนวล */
     @keyframes slideFadeIn {
       from { opacity: 0; transform: translateY(10px) scale(0.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .slide-enter {
-      animation: slideFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: slideFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* บัตร 3D E-Pass จำลองบนสไลด์ที่ 3 (สั่งพลิกได้จากหน้าจอบทพูด!) */
+    /* บัตร 3D E-Pass จำลองบนสไลด์ที่ 3 (สั่งพลิกได้จากหน้าจอบทพูด) */
     .stage-3d-scene { perspective: 1200px; }
     .stage-3d-card {
       display: grid;
@@ -101,11 +96,11 @@
       transition: all 0.3s ease;
     }
 
-    /* ขนาดฟอนต์บทพูดปรับได้ */
+    /* ขนาดฟอนต์บทพูดปรับได้ 4 ระดับ */
     .script-size-1 { font-size: 0.95rem; line-height: 1.75; }
     .script-size-2 { font-size: 1.12rem; line-height: 1.8; }
     .script-size-3 { font-size: 1.32rem; line-height: 1.85; }
-    .script-size-4 { font-size: 1.55rem; line-height: 1.85; }
+    .script-size-4 { font-size: 1.52rem; line-height: 1.85; }
 
     #stage-guide-qr img, #stage-guide-qr canvas,
     #dual-guide-qr img, #dual-guide-qr canvas {
@@ -116,14 +111,14 @@
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col select-none">
 
-  <!-- ==================== GLOBAL MODE SWITCHER BAR (ซ่อนอัตโนมัติในโหมดเต็มจอเวที) ==================== -->
+  <!-- ==================== GLOBAL MODE SWITCHER BAR ==================== -->
   <header id="top-control-bar" class="shrink-0 z-40 bg-slate-900/95 backdrop-blur border-b border-white/15 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
     <div class="flex items-center gap-2 min-w-0">
       <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-navy-700 to-maroon-700 border border-gold-400/70 flex items-center justify-center shrink-0">
         <i data-lucide="presentation" class="w-4 h-4 text-gold-400"></i>
       </div>
       <div class="min-w-0">
-        <p class="font-extrabold text-white leading-tight truncate">AI คู่หูจราจร — ระบบนำเสนอ 2 หน้าจอซิงค์กัน</p>
+        <p class="font-extrabold text-white leading-tight truncate">AI คู่หูจราจร — นำเสนอ 2 หน้าจอ (ฉบับ 5 นาที)</p>
         <div class="flex items-center gap-1.5 text-[10.5px] text-slate-300">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
           <span id="sync-status-text" class="truncate">พร้อมเชื่อมต่อ 2 หน้าจอ</span>
@@ -153,17 +148,15 @@
 
   <!-- ==================== VIEW 1: STAGE / PROJECTOR VIEW (จอฉายบนเวที) ==================== -->
   <main id="view-stage" class="hidden flex-1 flex flex-col relative overflow-hidden bg-gradient-to-br from-[#070E24] via-[#0F1F4B] to-[#340A1C]">
-    <!-- Stage Slide Container -->
     <div id="stage-slide-mount" class="flex-1 flex flex-col justify-center px-5 sm:px-10 lg:px-14 py-6 overflow-y-auto custom-scroll"></div>
 
-    <!-- Stage Bottom Progress & Subtle Controls -->
+    <!-- Stage Bottom Progress -->
     <div class="shrink-0 px-5 sm:px-10 py-3 bg-black/30 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2 text-blue-200/80 min-w-0">
         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-gold-400/40 font-mono text-gold-300 font-bold shrink-0" id="stage-slide-num">1 / 8</span>
         <span class="truncate hidden sm:inline">โครงการสัมมนาจัดทำคลังความรู้งานจราจร • แชทบอท AI คู่หูจราจร</span>
       </div>
 
-      <!-- Progress Bar -->
       <div class="flex-1 max-w-md h-1.5 bg-white/15 rounded-full overflow-hidden">
         <div id="stage-progress-bar" class="h-full bg-gradient-to-r from-gold-400 to-emerald-400 transition-all duration-300" style="width: 12.5%"></div>
       </div>
@@ -174,7 +167,7 @@
       </div>
     </div>
 
-    <!-- Blackout Overlay (สั่งพักจอเวทีจากหน้าจอบทพูด) -->
+    <!-- Blackout Overlay -->
     <div id="stage-blackout-overlay" class="hidden absolute inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center text-center p-8 space-y-4">
       <div class="w-20 h-20 rounded-3xl bg-white/5 border-2 border-gold-400/60 flex items-center justify-center">
         <i data-lucide="shield-check" class="w-10 h-10 text-gold-400"></i>
@@ -185,16 +178,12 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 2: PRESENTER SCRIPT VIEW (จอบทพูดผู้บรรยาย) ==================== -->
+  <!-- ==================== VIEW 2: PRESENTER SCRIPT VIEW (จอบทพูด 5 นาที) ==================== -->
   <main id="view-presenter" class="hidden flex-1 bg-slate-950 text-slate-100 flex flex-col min-h-0 overflow-hidden">
-    <!-- Presenter Toolbar: 5น./12น. + Timer + Font Size + Blackout + Q&A -->
+    <!-- Presenter Toolbar -->
     <div class="shrink-0 bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <!-- Script Version Toggle (5 นาที vs 12 นาที) -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <div class="flex items-center bg-slate-800 p-0.5 rounded-xl border border-slate-700">
-          <button type="button" onclick="setScriptMode('5min')" id="btn-script-5min" class="px-3 py-1.5 rounded-lg font-extrabold transition">⚡ บทพูดกระชับ (5 นาที)</button>
-          <button type="button" onclick="setScriptMode('12min')" id="btn-script-12min" class="px-3 py-1.5 rounded-lg font-bold transition">📖 บทพูดเต็ม (12 นาที)</button>
-        </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-300 font-extrabold">⚡ บทพูดฉบับกระชับ (5 นาที • 8 สไลด์)</span>
 
         <!-- Font Size Controls -->
         <div class="flex items-center bg-slate-800 p-0.5 rounded-xl border border-slate-700">
@@ -204,7 +193,7 @@
         </div>
       </div>
 
-      <!-- Presenter Timer & Quick Tools -->
+      <!-- Presenter Timer (5:00) & Quick Tools -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-700">
           <i data-lucide="timer" class="w-3.5 h-3.5 text-gold-400"></i>
@@ -227,49 +216,46 @@
 
     <!-- Presenter 2-Column Workspace -->
     <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-
-      <!-- LEFT COLUMN (8 cols): TELEPROMPTER SCRIPT + REMOTE TRIGGERS + BIG NEXT BUTTON -->
+      <!-- LEFT COLUMN (8 cols): TELEPROMPTER SCRIPT -->
       <div class="lg:col-span-8 flex flex-col min-h-0 border-r border-slate-800 bg-slate-950">
-        <!-- Scrollable Script Body -->
         <div id="pres-script-scroll" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-4">
-          <!-- Slide Header & Time Budget -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <div class="flex items-center gap-2.5 min-w-0">
               <span id="pres-slide-badge" class="px-3 py-1 rounded-xl bg-gold-500 text-slate-950 font-mono text-sm font-extrabold shrink-0">สไลด์ 1 / 8</span>
               <h2 id="pres-slide-title" class="text-base sm:text-xl font-extrabold text-white truncate"></h2>
             </div>
-            <span id="pres-duration-pill" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold shrink-0">⏱️ ~35 วินาที</span>
+            <span id="pres-duration-pill" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold shrink-0">⏱️ 30 วินาที</span>
           </div>
 
-          <!-- Stage Action / Cue Box -->
+          <!-- Stage Cue -->
           <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 flex items-start gap-2.5 text-xs sm:text-sm text-amber-200">
             <i data-lucide="hand" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
             <div>
-              <strong class="text-gold-300">จังหวะ / ท่าทางบนเวที:</strong>
+              <strong class="text-gold-300">จังหวะบนเวที:</strong>
               <span id="pres-cue-text" class="ml-1"></span>
             </div>
           </div>
 
-          <!-- Remote Interactive Controls for Current Slide (ควบคุมจอเวทีแบบสด!) -->
+          <!-- Remote Interactive Controls -->
           <div id="pres-remote-box" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 space-y-2">
             <p class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
               <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
-              ปุ่มสั่งลูกเล่นสดบนจอโปรเจกเตอร์ (กดระหว่างอ่านบทพูดได้เลย):
+              ปุ่มสั่งลูกเล่นสดบนจอเวที (กดตามจังหวะที่ไฮไลต์ในบทพูด):
             </p>
             <div id="pres-remote-buttons" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- The Script Text -->
+          <!-- Structured Speaking Beats -->
           <div class="p-5 sm:p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4 shadow-inner">
             <div class="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-slate-800">
-              <span class="font-bold text-gold-400 flex items-center gap-1.5"><i data-lucide="mic" class="w-4 h-4"></i> บทพูดสำหรับอ่านออกไมค์</span>
-              <span id="pres-mode-tag" class="font-semibold">โหมดกระชับ 5 นาที</span>
+              <span class="font-bold text-gold-400 flex items-center gap-1.5"><i data-lucide="mic" class="w-4 h-4"></i> บทพูดเรียงตามลำดับ (อ่านออกไมค์ได้เลย)</span>
+              <span id="pres-timeline-tag" class="font-semibold text-sky-300"></span>
             </div>
             <div id="pres-script-content" class="script-size-2 text-slate-100 space-y-3.5 font-normal select-text"></div>
           </div>
         </div>
 
-        <!-- Sticky Bottom Big Control Footer (อ่านจบกดปุ่มใหญ่เปลี่ยนจอเวทีทันที!) -->
+        <!-- Sticky Bottom Big Next Button -->
         <div class="shrink-0 p-3.5 sm:p-4 bg-slate-900 border-t-2 border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
           <button type="button" id="pres-btn-prev" onclick="prevSlide()" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex items-center gap-2 transition disabled:opacity-35">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -283,27 +269,24 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (4 cols): LIVE STAGE PREVIEW + NEXT SLIDE + SLIDE INDEX -->
+      <!-- RIGHT COLUMN (4 cols): LIVE PREVIEW + SLIDE INDEX -->
       <div class="lg:col-span-4 hidden lg:flex flex-col min-h-0 bg-slate-900/70 p-4 gap-3.5 overflow-y-auto custom-scroll">
-        <!-- Mini Live Preview of Current Stage -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> สิ่งที่กำลังฉายบนจอเวที</span>
-            <span id="pres-preview-state-tag" class="font-mono text-gold-300">LIVE</span>
+            <span class="font-mono text-gold-300">LIVE</span>
           </div>
           <div class="rounded-2xl border-2 border-gold-500/60 overflow-hidden bg-gradient-to-br from-[#070E24] via-[#0F1F4B] to-[#340A1C] aspect-video relative shadow-lg">
             <div id="pres-mini-stage" class="w-full h-full p-3 flex flex-col justify-center overflow-hidden text-[10px]"></div>
           </div>
         </div>
 
-        <!-- Next Slide Preview Card -->
         <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-1">
           <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">สไลด์ถัดไป (เตรียมเปลี่ยนเรื่อง)</p>
           <p id="pres-next-title" class="text-sm font-extrabold text-gold-300 leading-snug"></p>
           <p id="pres-next-summary" class="text-xs text-slate-300 leading-relaxed"></p>
         </div>
 
-        <!-- Quick Slide Jump Index (1-8) -->
         <div class="space-y-1.5 flex-1">
           <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">ข้ามไปยังสไลด์ (กดปุ่มเลข 1–8 ได้)</p>
           <div id="pres-slide-index-list" class="space-y-1"></div>
@@ -312,9 +295,9 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 3: DUAL SPLIT-SCREEN DEMO (ทดลอง 2 จอคู่กันในหน้าเดียว) ==================== -->
+  <!-- ==================== VIEW 3: DUAL SPLIT-SCREEN DEMO (ทดลอง 2 จอคู่กัน) ==================== -->
   <main id="view-dual" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden bg-slate-950">
-    <!-- ซ้าย: จอเวที (โปรเจกเตอร์) -->
+    <!-- ซ้าย: จอเวที -->
     <div class="lg:col-span-7 flex flex-col min-h-[340px] border-b lg:border-b-0 lg:border-r border-slate-700 bg-gradient-to-br from-[#070E24] via-[#0F1F4B] to-[#340A1C] relative">
       <div class="shrink-0 px-3.5 py-1.5 bg-black/45 border-b border-white/10 flex items-center justify-between text-[11px]">
         <span class="font-extrabold text-emerald-300 flex items-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> จอที่ 1 : หน้าจอโปรเจกเตอร์ (ผู้เข้าสัมมนาเห็น)</span>
@@ -327,23 +310,20 @@
       </div>
     </div>
 
-    <!-- ขวา: จอบทพูดผู้บรรยาย -->
+    <!-- ขวา: จอบทพูด 5 นาที -->
     <div class="lg:col-span-5 flex flex-col min-h-0 bg-slate-900 text-slate-100">
-      <div class="shrink-0 px-3.5 py-2 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span class="font-extrabold text-gold-300 flex items-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5"></i> จอที่ 2 : หน้าจอบทพูดผู้บรรยาย</span>
-        <div class="flex items-center gap-1">
-          <button type="button" onclick="setScriptMode('5min')" id="dual-btn-5min" class="px-2 py-0.5 rounded-md font-extrabold">5 นาที</button>
-          <button type="button" onclick="setScriptMode('12min')" id="dual-btn-12min" class="px-2 py-0.5 rounded-md font-bold">12 นาที</button>
-        </div>
+      <div class="shrink-0 px-3.5 py-2 bg-slate-800 border-b border-slate-700 flex items-center justify-between gap-2 text-[11px]">
+        <span class="font-extrabold text-gold-300 flex items-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5"></i> จอที่ 2 : บทพูดผู้บรรยาย (5 นาที)</span>
+        <span id="dual-pres-duration" class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 font-bold"></span>
       </div>
 
       <div id="dual-script-scroll" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3 text-sm">
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="dual-pres-title" class="font-extrabold text-base text-white"></h3>
-          <span id="dual-pres-duration" class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 text-[10.5px] font-bold shrink-0"></span>
+        <div class="space-y-1">
+          <span id="dual-pres-timeline" class="text-[11px] font-bold text-sky-300"></span>
+          <h3 id="dual-pres-title" class="font-extrabold text-base text-white leading-snug"></h3>
         </div>
         <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200">
-          <strong class="text-gold-300">ท่าทาง:</strong> <span id="dual-pres-cue"></span>
+          <strong class="text-gold-300">จังหวะ:</strong> <span id="dual-pres-cue"></span>
         </div>
         <div id="dual-remote-box" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/35 space-y-1.5">
           <p class="text-[11px] font-bold text-emerald-300">✨ สั่งลูกเล่นบนจอเวที:</p>
@@ -397,185 +377,136 @@
 
   <script>
     const GUIDE_URL = 'https://watchaiyanun.github.io/ai-seminar-69/guide.html';
-    const SYNC_CHANNEL_NAME = 'ai_seminar_deck_sync_v1';
-    const SYNC_STORAGE_KEY = 'ai_seminar_deck_state_v1';
+    const SYNC_CHANNEL_NAME = 'ai_seminar_deck_sync_v2';
+    const SYNC_STORAGE_KEY = 'ai_seminar_deck_state_v2';
 
-    // ==================== 8 SLIDES DATA (ซิงค์สไลด์ + บทพูด 5 นาที & 12 นาที + ปุ่มลูกเล่นสด) ====================
+    // ==================== 8 SLIDES (เรียงลำดับเวลา 3 วันชัดเจน • ฉบับ 5 นาทีเป๊ะ = 300 วินาที) ====================
     const SLIDES = [
       {
-        id: 'cover',
-        title: 'เปิดตัวระบบสัมมนา AI คู่หูจราจร',
-        shortTitle: '1. เปิดตัวระบบ',
-        dur5: '30 วินาที',
-        dur12: '1 นาที',
-        cue: 'กล่าวทักทายผู้บังคับบัญชาและผู้เข้าร่วมสัมมนา ชูมือถือและป้ายคล้องคอตัวอย่างให้ทุกคนเห็น',
+        id: 'overview',
+        timeline: 'ภาพรวมทั้ง 3 วัน (30 พ.ย. – 2 ธ.ค. 69)',
+        title: 'เปิดตัวระบบสัมมนา & ภาพรวมการใช้งาน 3 วัน',
+        shortTitle: '1. ภาพรวม 3 วัน',
+        duration: '30 วินาที',
+        cue: 'ทักทายผู้ฟังและชี้ให้เห็นภาพรวม 3 วันว่าต้องใช้อะไรในวันไหน จะได้ไม่สับสน',
         remoteActions: [],
-        script5: [
-          '“กราบเรียนท่านผู้บังคับบัญชา ท่านผู้ทรงคุณวุฒิ คณะวิทยากร ผู้แทน สพร. (DGA) และพี่น้องข้าราชการตำรวจทุกท่านครับ',
-          'ตลอด 3 วันของการสัมมนาจัดทำคลังความรู้งานจราจรนี้ เราจัดทำระบบดิจิทัลให้ทุกท่านใช้งานง่ายๆ ผ่านมือถือของท่านเอง <strong>โดยไม่ต้องดาวน์โหลดหรือติดตั้งแอปใดๆ ครับ</strong> เดี๋ยวผมขอแนะนำภาพรวมสั้นๆ ภายใน 5 นาทีให้ทุกท่านลองทำตามไปพร้อมกันเลยครับ”'
-        ],
-        script12: [
-          '“กราบเรียนท่านผู้บังคับบัญชา ท่านผู้ทรงคุณวุฒิ คณะวิทยากร ผู้แทนจาก สพร. (DGA) และพี่น้องข้าราชการตำรวจผู้เข้าร่วมสัมมนาทุกท่านครับ',
-          'ในโครงการสัมมนาจัดทำคลังความรู้งานจราจร เพื่อสนับสนุนระบบแชทบอท AI คู่หูจราจร ตลอด 3 วันนี้ ตั้งแต่วันจันทร์ที่ 30 พฤศจิกายน ถึงวันพุธที่ 2 ธันวาคม 2569 ณ โรงแรมไพน์เฮิร์สท แห่งนี้',
-          'คณะทำงานได้จัดทำระบบดิจิทัลครบวงจร ตั้งแต่การเช็กอิน บัตรประจำตัวอิเล็กทรอนิกส์ ใบงานกลุ่มย่อย ไปจนถึงแบบประเมินผล เพื่อให้ทุกท่านใช้งานได้สะดวกที่สุดผ่านโทรศัพท์มือถือ <strong>โดยไม่ต้องติดตั้งแอปพลิเคชันเพิ่มเติมครับ</strong> เดี๋ยวเราไปดูทีละขั้นตอนพร้อมกันเลยครับ”'
+        beats: [
+          { tag: 'ทักทาย', text: '“กราบเรียนท่านผู้บังคับบัญชา ท่านผู้ทรงคุณวุฒิ คณะวิทยากร ผู้แทน สพร. และพี่น้องตำรวจจราจรทุกท่านครับ”' },
+          { tag: 'จุดเด่น', text: '“ตลอด 3 วันนี้ เราจะใช้งานระบบสัมมนาผ่านมือถือของท่านเองได้เลย <strong>ไม่ต้องโหลดแอป</strong> ครับ”' },
+          { tag: 'สรุป 3 วัน', text: '“จำง่ายๆ แค่ 3 ช่วงครับ: <strong>วันนี้ 30 พ.ย.</strong> เช็กอินและตรวจข้อมูลบนบัตร • <strong>พรุ่งนี้ 1 ธ.ค.</strong> ทำใบงานเช้า–บ่าย • และ <strong>วันพุธที่ 2 ธ.ค.</strong> ปรับแก้คำตอบ นำเสนอ และทำแบบประเมิน 10 ข้อครับ”' }
         ]
       },
       {
         id: 'badge',
-        title: 'ป้ายคล้องคอ Smart QR (2 ด้าน 2 หน้าที่)',
+        timeline: 'ขั้นตอนที่ 1 • เริ่มต้นจากป้ายคล้องคอ',
+        title: 'ป้ายคล้องคอ Smart QR — 2 ด้าน 2 หน้าที่',
         shortTitle: '2. ป้าย Smart QR',
-        dur5: '40 วินาที',
-        dur12: '1.5 นาที',
-        cue: 'ชวนทุกคนหยิบป้ายคล้องคอขึ้นมาดูทั้ง 2 ด้าน (กดปุ่มเน้นด้านหน้า / ด้านหลังบนจอเวทีตามจังหวะที่พูด)',
+        duration: '35 วินาที',
+        cue: 'ถือป้ายคล้องคอจริงชูขึ้น แล้วกดปุ่มเน้นด้านหน้า / ด้านหลังบนจอเวทีตามจังหวะที่พูด',
         remoteActions: [
           { label: '✨ เน้นด้านหน้าป้าย', action: 'badgeFocus', val: 'front' },
           { label: '🤖 เน้นด้านหลังป้าย (AI)', action: 'badgeFocus', val: 'back' },
           { label: 'แสดงเท่ากัน 2 ด้าน', action: 'badgeFocus', val: 'both' }
         ],
-        script5: [
-          '“ขอเชิญทุกท่านหยิบ <strong>ป้ายคล้องคอ</strong> ที่ได้รับเมื่อเช้าขึ้นมาดูครับ จะมี QR Code อยู่ 2 ด้าน:',
-          '• <strong>ด้านหน้าป้าย</strong> เป็น Smart QR ประจำตัวของท่าน ใช้ยื่นสแกนเช็กอินเข้างานทุกเช้า และใช้มือถือท่านสแกนเพื่อเปิด <strong>บัตร E-Pass ส่วนตัว</strong> ครับ',
-          '• ส่วน <strong>ด้านหลังป้าย</strong> เป็น QR เข้าทดลองใช้ <strong>แชทบอท AI คู่หูจราจร</strong> ที่ pinai-fine.police.go.th ลองถาม-ตอบงานจราจรได้ตลอดเวลาครับ”'
-        ],
-        script12: [
-          '“ขอเชิญทุกท่านลองหยิบ <strong>ป้ายคล้องคอ</strong> ที่ได้รับแจกเมื่อเช้าขึ้นมาดูพร้อมกันนะครับ จะเห็นว่าบนป้ายของเรามี QR Code อยู่ 2 ด้าน ซึ่งทำหน้าที่ต่างกันครับ:',
-          '• <strong>ด้านหน้าป้าย</strong> จะเป็น <strong>Smart QR ประจำตัวของท่านเอง</strong> ใช้สำหรับ 2 อย่างครับ คือ หนึ่ง—ยื่นให้กล้องหน้าห้องสแกนเช็กอินเข้างานทุกเช้า ซึ่งเมื่อเช้าทุกท่านน่าจะได้ยินเสียงระบบขานยศชื่อ-สกุลต้อนรับกันแล้ว และ สอง—ใช้มือถือของท่านสแกนเพื่อเข้าสู่ <strong>บัตรประจำตัวอิเล็กทรอนิกส์ (E-Pass)</strong> ครับ',
-          '• ส่วน <strong>ด้านหลังป้าย</strong> จะเป็น QR Code สำหรับเข้าทดลองใช้งาน <strong>แชทบอท AI คู่หูจราจร</strong> ที่เว็บไซต์ pinai-fine.police.go.th ซึ่งทุกท่านสามารถสแกนลองถาม-ตอบเรื่องงานจราจรได้ตลอดเวลาครับ”'
+        beats: [
+          { tag: 'ชวนหยิบป้าย', text: '“ขอเชิญทุกท่านหยิบป้ายคล้องคอขึ้นมาดูครับ มี QR Code 2 ด้านที่ทำหน้าที่ต่างกัน:”' },
+          { tag: 'ด้านหน้า [กดปุ่ม 1]', text: '“<strong>ด้านหน้าป้าย</strong> คือ Smart QR ประจำตัวท่าน ใช้ยื่นสแกนเช็กอินทุกเช้า และใช้มือถือท่านสแกนเพื่อเปิด <strong>บัตร E-Pass ส่วนตัว</strong> ครับ”' },
+          { tag: 'ด้านหลัง [กดปุ่ม 2]', text: '“ส่วน <strong>ด้านหลังป้าย</strong> เป็น QR เข้าทดลองใช้งาน <strong>แชทบอท AI คู่หูจราจร</strong> (pinai-fine.police.go.th) ลองถาม-ตอบงานจราจรได้ตลอด 3 วันครับ”' }
         ]
       },
       {
         id: 'epass',
-        title: 'บัตรประจำตัวดิจิทัล E-Pass (พลิกหน้า–หลังได้)',
+        timeline: 'ขั้นตอนที่ 2 • วันนี้ 30 พ.ย. (สแกนพร้อมกัน)',
+        title: 'บัตรประจำตัว E-Pass (แตะพลิกหน้า–หลังได้)',
         shortTitle: '3. บัตร E-Pass',
-        dur5: '50 วินาที',
-        dur12: '2.5 นาที',
-        cue: 'ชวนทุกคนสแกน QR ด้านหน้าป้ายพร้อมกัน แล้วกดปุ่ม "🔄 สั่งพลิกบัตรบนจอเวที" เพื่อโชว์ด้านหลังบัตรสดๆ!',
+        duration: '45 วินาที',
+        cue: 'ให้ทุกคนลองสแกน QR ด้านหน้าป้ายพร้อมกัน แล้วกดปุ่ม "🔄 สั่งพลิกบัตรบนจอเวที" โชว์ด้านหลังบัตร',
         remoteActions: [
           { label: '🔄 สั่งพลิกบัตรบนจอเวที', action: 'toggleFlip' },
           { label: '👋 สั่งมาสคอตทักทาย', action: 'toggleMascot' }
         ],
-        script5: [
-          '“เชิญทุกท่านลอง <strong>สแกน QR ด้านหน้าป้าย</strong> ด้วยมือถือตอนนี้ได้เลยครับ (หากสแกนใน LINE แนะนำกดจุด 3 จุดมุมขวาล่าง เลือกเปิดใน Chrome หรือ Safari จะลื่นที่สุดครับ)',
-          '• <strong>ด้านหน้าบัตร</strong> จะโชว์ชื่อท่าน กำหนดการสด การแต่งกาย และตราประทับเช็กอิน 3 วัน แตะที่รูปมาสคอตตำรวจจราจรเพื่อทักทายได้ด้วยครับ',
-          '• <strong>ลองแตะที่ตัวบัตร 1 ครั้งครับ</strong> <em>(กดปุ่มสั่งพลิกบัตร)</em> บัตรจะพลิกไปด้านหลัง เพื่อดู <strong>เลขห้องพักโรงแรม คู่พัก อาหาร กลุ่ม 5 กลุ่ม</strong> และมีปุ่ม <strong>ขยาย QR</strong> เผื่อลืมป้ายก็ยื่นมือถือสแกนแทนได้ครับ”'
-        ],
-        script12: [
-          '“ตอนนี้ขอเชิญทุกท่านหยิบมือถือขึ้นมา เปิดกล้องถ่ายรูปหรือแอป LINE แล้วลอง <strong>สแกน QR Code ด้านหน้าป้ายของท่านเอง</strong> ไปพร้อมกันเลยครับ... <em>(หยุดรอ 10 วินาที)</em>',
-          '<strong>ทิปเล็กน้อยครับ:</strong> หากท่านใดสแกนผ่านแอป LINE แนะนำให้กดจุด 3 จุดมุมขวาล่าง แล้วเลือก ‘เปิดในเบราว์เซอร์ (Chrome หรือ Safari)’ หน้าจอจะลื่นและสามารถแนบไฟล์เอกสารได้สมบูรณ์ที่สุดครับ',
-          'เมื่อเปิดขึ้นมาแล้ว จะเห็น <strong>บัตร E-Pass ส่วนตัว</strong> ของท่านเอง (เปิดดูได้เฉพาะเจ้าของป้ายครับ):',
-          '1. <strong>ด้านหน้าบัตร</strong> จะเห็นแถบแจ้งกำหนดการสด การแต่งกาย และตราประทับเช็กอิน 3 วัน หากเมื่อเช้าสแกนแล้วจะขึ้นเครื่องหมายถูกสีเขียวพร้อมเวลา และลองแตะที่ <strong>มาสคอตตำรวจจราจร AI</strong> เพื่อรับข้อความสรุปส่วนตัวได้ครับ <em>(กดปุ่มมาสคอตทักทาย)</em>',
-          '2. <strong>ลองแตะที่ตัวบัตร 1 ครั้งครับ</strong> <em>(กดปุ่มสั่งพลิกบัตรบนจอเวที)</em> บัตรจะพลิกไปด้านหลัง เพื่อแสดง <strong>เลขห้องพักโรงแรม ชื่อผู้พักร่วม อาหาร</strong> และ <strong>กลุ่มสัมมนา 5 กลุ่ม</strong> รวมถึงมีปุ่ม <strong>ขยาย QR</strong> เผื่อพรุ่งนี้ลืมป้ายไว้ในห้องพัก ก็เปิดมือถือยื่นสแกนเช็กอินแทนได้เลยครับ”'
+        beats: [
+          { tag: 'ชวนสแกน', text: '“ลองใช้มือถือสแกน QR ด้านหน้าป้ายตอนนี้ได้เลยครับ หากเปิดใน LINE แนะนำกดจุด 3 จุดมุมขวาล่าง เลือก <strong>เปิดใน Chrome หรือ Safari</strong> จะลื่นที่สุดครับ”' },
+          { tag: 'ด้านหน้าบัตร', text: '“<strong>หน้าบัตร</strong> จะโชว์ชื่อท่าน กำหนดการสด การแต่งกาย และตราประทับเช็กอินสีเขียวทั้ง 3 วันครับ”' },
+          { tag: 'หลังบัตร [กดพลิกบัตร]', text: '“<strong>ลองแตะที่ตัวบัตร 1 ครั้ง</strong> บัตรจะพลิกไปด้านหลัง เพื่อดู <strong>เลขห้องพัก คู่พัก กลุ่ม 5 กลุ่ม</strong> และมีปุ่ม <strong>ขยาย QR</strong> เผื่อลืมป้ายก็ยื่นมือถือสแกนแทนได้ครับ”' }
         ]
       },
       {
         id: 'portal-tools',
-        title: 'ปุ่มลัดหน้าบัตร • แจ้งแก้ไขข้อมูล • คลังเอกสาร • การแต่งกาย',
-        shortTitle: '4. ปุ่มลัด/เอกสาร/ชุด',
-        dur5: '40 วินาที',
-        dur12: '1.5 นาที',
-        cue: 'ชี้ปุ่มลัดใหม่บนหน้าบัตร (ปรับฟอนต์ ก-/ก+, คู่มือ, ก๊อป Wi-Fi, แผนที่) ต่อด้วยปุ่มขอแก้ไข/แนบหนังสือส่งตัว และย้ำเรื่องการแต่งกาย',
+        timeline: 'ขั้นตอนที่ 2 (ต่อ) • เครื่องมือบนหน้าบัตร',
+        title: 'ปุ่มลัดบนบัตร • ขอแก้ไขข้อมูล • การแต่งกาย',
+        shortTitle: '4. ปุ่มลัด & ชุดแต่งกาย',
+        duration: '35 วินาที',
+        cue: 'ชี้ 3 จุดสำคัญบนหน้าบัตร: ปุ่มขยายฟอนต์/ปุ่มลัด, ปุ่มขอแก้ไข/แนบหนังสือส่งตัว และย้ำชุดแต่งกาย',
         remoteActions: [],
-        script5: [
-          '“บนหน้าบัตร E-Pass เรายังเพิ่มปุ่มอำนวยความสะดวกให้ใช้งานง่ายขึ้นอีก 4 ส่วนครับ:',
-          '1. มุมขวาบนมีปุ่ม <strong>‘ก- / ก+’</strong> ขยายขนาดตัวอักษรให้อ่านสบายตา และแถบใต้บัตรมีปุ่ม <strong>คู่มือใช้งาน</strong>, <strong>ก๊อปรหัส Wi-Fi</strong> และ <strong>แผนที่โรงแรม</strong> ในคลิกเดียวครับ',
-          '2. หากข้อมูลไม่ตรง ส่งผู้แทน หรือมีกล่องสีแดงเตือนเอกสารขาด กดปุ่ม <strong>‘ขอแก้ไข / แจ้งผู้แทน’</strong> ถ่ายรูปหนังสือส่งตัวแนบส่งให้เจ้าหน้าที่อนุมัติได้เลยครับ',
-          '3. เลื่อนลงมามีปุ่มเข้า <strong>กลุ่ม LINE สัมมนา</strong>, <strong>คลังเอกสาร Google Drive 3 วัน</strong> และย้ำ <strong>การแต่งกาย</strong> ครับ: บ่ายวันนี้ 30 พ.ย. และวันที่ 1–2 ธ.ค. แต่งกาย <strong>ชุดสุภาพ</strong> ตลอดงานครับ”'
-        ],
-        script12: [
-          '“นอกจากตัวบัตร E-Pass แล้ว เรายังใส่เครื่องมืออำนวยความสะดวกไว้รอบหน้าบัตรให้ครบจบในที่เดียวครับ:',
-          '1. <strong>ปุ่มขยายตัวอักษรและปุ่มลัดหน้างาน:</strong> มุมขวาบนมีปุ่ม <strong>‘ก- / ก+’</strong> สำหรับขยายตัวอักษรเป็นขนาดใหญ่หรือใหญ่มากให้อ่านสบายตา ส่วนใต้บัตรมีแถบปุ่มลัดเปิด <strong>คู่มือใช้งานตามบทบาท</strong>, กด <strong>ก๊อปรหัส Wi-Fi</strong> โรงแรมไพน์เฮิร์สทในคลิกเดียว และปุ่มเปิด <strong>แผนที่โรงแรม</strong> ครับ',
-          '2. <strong>การขอแก้ไขข้อมูลและแนบเอกสาร:</strong> หากข้อมูลห้องพักไม่ตรง ต้องการส่งผู้แทน หรือมีกล่องสีแดงแจ้งเตือนเอกสารขาด ไม่ต้องเดินมาแจ้งที่โต๊ะก็ได้ครับ กดปุ่ม <strong>‘ขอแก้ไข / แจ้งผู้แทน’</strong> ใต้บัตร กรอกข้อมูลหรือถ่ายรูปหนังสือส่งตัวแนบส่งเข้ามา เจ้าหน้าที่จะตรวจสอบและอัปเดตให้ทันทีครับ',
-          '3. <strong>กลุ่ม LINE คลังเอกสาร และการแต่งกาย:</strong> เลื่อนลงมาจะมีปุ่มเข้ากลุ่ม LINE สัมมนา โฟลเดอร์ Google Drive แยกครบทั้ง 3 วัน และขอย้ำเรื่องการแต่งกายครับ เช้าวันนี้ 30 พ.ย. เป็นชุดปกติเสื้อเชิ้ตคอพับกากี ส่วน <strong>บ่ายวันนี้ และวันที่ 1–2 ธ.ค. แต่งกายชุดสุภาพครับ</strong>”'
+        beats: [
+          { tag: 'ปุ่มลัด 1 คลิก', text: '“มุมขวาบนของบัตรมีปุ่ม <strong>ก- / ก+</strong> ขยายตัวอักษรให้อ่านสบายตา และแถบใต้บัตรมีปุ่ม <strong>คู่มือใช้งาน</strong>, <strong>ก๊อปรหัส Wi-Fi</strong> และ <strong>แผนที่โรงแรม</strong> ครับ”' },
+          { tag: 'แจ้งแก้ไข/เอกสาร', text: '“หากห้องพักไม่ตรง ส่งผู้แทน หรือมีป้ายแดงเตือนเอกสารขาด กดปุ่ม <strong>‘ขอแก้ไข / แจ้งผู้แทน’</strong> ถ่ายรูปหนังสือส่งตัวส่งให้เจ้าหน้าที่อนุมัติจากมือถือได้เลยครับ”' },
+          { tag: 'เอกสาร & การแต่งกาย', text: '“เลื่อนลงมามีกลุ่ม LINE และคลังเอกสาร 3 วันครับ ย้ำเรื่องการแต่งกาย: <strong>บ่ายวันนี้ และวันที่ 1–2 ธ.ค. แต่งกายชุดสุภาพ</strong> ตลอดงานครับ”' }
         ]
       },
       {
         id: 'morning',
-        title: 'ใบงานวันที่ 2 ช่วงเช้า : ระดมสมองครบ 5 หมวด',
-        shortTitle: '5. ใบงานเช้า (5 หมวด)',
-        dur5: '45 วินาที',
-        dur12: '2 นาที',
-        cue: 'อธิบายกติกาหมุนเวียน World Café 5 รอบ และกดปุ่ม "จำลองเปลี่ยนรอบบนจอเวที" ให้เห็นแม่กุญแจปลดล็อก!',
+        timeline: 'ขั้นตอนที่ 3 • พรุ่งนี้ อังคารที่ 1 ธ.ค. (ช่วงเช้า 09.00–12.00 น.)',
+        title: 'ใบงานที่ 1 (เช้า) : ระดมสมองครบทั้ง 5 หมวด',
+        shortTitle: '5. เช้า 1 ธ.ค. (5 หมวด)',
+        duration: '45 วินาที',
+        cue: 'อธิบายกติกาหมุนเวียน 5 รอบ และกดปุ่ม "จำลองเปลี่ยนรอบ" ให้เห็นแม่กุญแจปลดล็อกตามรอบจริง',
         remoteActions: [
-          { label: '🔄 จำลอง: รอบที่ 1', action: 'morningRound', val: 1 },
-          { label: '🔓 จำลอง: เปลี่ยนเป็นรอบที่ 2', action: 'morningRound', val: 2 },
-          { label: '🔓 จำลอง: เปลี่ยนเป็นรอบที่ 3', action: 'morningRound', val: 3 }
+          { label: '🔄 รอบที่ 1', action: 'morningRound', val: 1 },
+          { label: '🔓 เปลี่ยนเป็นรอบที่ 2', action: 'morningRound', val: 2 },
+          { label: '🔓 เปลี่ยนเป็นรอบที่ 3', action: 'morningRound', val: 3 }
         ],
-        script5: [
-          '“ต่อมาคือกิจกรรมวันพรุ่งนี้ <strong>อังคารที่ 1 ธ.ค. ช่วงเช้า (09.00–12.00 น.)</strong> กดเข้าจากปุ่มสีเหลือง <strong>‘ใบงานเช้า’</strong> ใต้บัตรได้เลยครับ',
-          'ทุกกลุ่มจะเดินหมุนเวียนครบทั้ง 5 โต๊ะฐาน ระบบจะ <strong>ล็อกเลขกลุ่มให้ท่านอัตโนมัติ</strong> และ <strong>ปลดล็อกหมวดตามรอบจริงบนเวที</strong> <em>(กดจำลองเปลี่ยนรอบให้ดู)</em>',
-          'ก่อนส่งดูกล่องสีเขียว <strong>‘เพื่อนในกลุ่มส่งแล้ว’</strong> เพื่อกันถามซ้ำ แล้วพิมพ์ส่ง <strong>ทีละ 1 ประเด็นสั้นๆ</strong> เลือกความเร่งด่วน แดง/ส้ม/เขียว กดบันทึกได้เลยครับ”'
-        ],
-        script12: [
-          '“ต่อมาคือหัวใจสำคัญของสัมมนาเราใน <strong>วันพรุ่งนี้ (อังคารที่ 1 ธ.ค.)</strong> ครับ การทำใบงานกลุ่มย่อยทั้งหมดจะกดเข้าได้ง่ายๆ จาก <strong>ปุ่มลัดใต้หน้าบัตร E-Pass</strong> ของท่านเลยครับ',
-          'เริ่มจาก <strong>ช่วงเช้า เวลา 09.00 – 12.00 น.</strong> เราจะทำกิจกรรม <strong>‘ใบงานที่ 1 : ระดมสมองครบทั้ง 5 หมวด’</strong> ในรูปแบบ World Café ครับ คือทั้ง 5 กลุ่มจะเดินหมุนเวียนกันไปทุกโต๊ะฐานจนครบ 5 หมวด รอบละประมาณ 30 นาที',
-          'เมื่อกดปุ่ม <strong>‘ใบงานเช้า’</strong> เข้ามา จะเห็นความสะดวก 3 อย่างครับ:',
-          '• <strong>อย่างแรก:</strong> ระบบ <strong>ล็อกกลุ่มประจำตัวและใส่ชื่อผู้บันทึกให้ท่านอัตโนมัติ</strong> ไม่ต้องกลัวส่งผิดกลุ่มครับ',
-          '• <strong>อย่างที่สอง:</strong> หมวดหมู่จะ <strong>ปลดล็อกตามรอบหมุนเวียนจริง</strong> ครับ <em>(กดปุ่มจำลองเปลี่ยนรอบ)</em> หมวดที่ยังไม่ถึงรอบจะติดแม่กุญแจ เมื่อเจ้าหน้าที่เปลี่ยนรอบบนเวที หมวดถัดไปจะปลดล็อกเองทันทีครับ',
-          '• <strong>อย่างที่สาม:</strong> ดูที่ <strong>กล่องสีเขียว ‘เพื่อนในกลุ่มส่งแล้ว’</strong> เพื่อกันถามซ้ำ ส่ง <strong>ทีละ 1 ประเด็นสั้นๆ กระชับๆ</strong> เลือกความเร่งด่วน แดง / ส้ม / เขียว แล้วกดบันทึก ส่งได้ไม่จำกัดจำนวนข้อครับ”'
+        beats: [
+          { tag: 'เข้าหน้าใบงาน', text: '“พรุ่งนี้ <strong>เช้าวันที่ 1 ธ.ค.</strong> กดปุ่มสีเหลือง <strong>‘ใบงานเช้า’</strong> ใต้บัตรครับ ทั้ง 5 กลุ่มจะเดินหมุนเวียนระดมสมองจนครบ 5 หมวด รอบละ 30 นาที”' },
+          { tag: 'ล็อกกลุ่ม & รอบ [กดเปลี่ยนรอบ]', text: '“ระบบจะ <strong>ล็อกเลขกลุ่มให้ท่านอัตโนมัติ</strong> และ <strong>ปลดล็อกหมวดตามรอบจริงบนเวที</strong> พอเจ้าหน้าที่เปลี่ยนรอบ หมวดถัดไปจะปลดล็อกให้เองทันทีครับ”' },
+          { tag: 'วิธีส่ง', text: '“ก่อนพิมพ์ดู <strong>กล่องสีเขียวกันถามซ้ำ</strong> แล้วส่ง <strong>ทีละ 1 ประเด็นสั้นๆ</strong> เลือกความเร่งด่วน แดง/ส้ม/เขียว กดบันทึกได้เลย ส่งได้ไม่จำกัดข้อครับ”' }
         ]
       },
       {
         id: 'afternoon',
-        title: 'ใบงานที่ 2 : จัดทำ & ปรับปรุง Q&A (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า)',
-        shortTitle: '6. ใบงาน Q&A & ปรับแก้',
-        dur5: '50 วินาที',
-        dur12: '2 นาที',
-        cue: 'กดปุ่ม "⚡ บ่าย 1 ธ.ค.: ดึงคำถาม" ก่อน จากนั้นกด "✏️ เช้า 2 ธ.ค.: ปรับแก้ตามเมนต์" เพื่อโชว์ตัวกรองไล่เก็บงานและกล่องข้อเสนอแนะผู้ทรงคุณวุฒิเหนือช่องแก้ไข!',
+        timeline: 'ขั้นตอนที่ 4 • บ่าย 1 ธ.ค. ต่อเนื่องถึง เช้า 2 ธ.ค.',
+        title: 'ใบงานที่ 2 : จัดทำ & ปรับปรุงคำตอบ Q&A (เฉพาะหมวดหลัก)',
+        shortTitle: '6. บ่าย 1 – เช้า 2 (Q&A)',
+        duration: '50 วินาที',
+        cue: 'กดปุ่ม "⚡ บ่าย 1 ธ.ค.: ดึงคำถาม" ก่อน แล้วค่อยกด "✏️ เช้า 2 ธ.ค.: ปรับแก้ตามเมนต์" เพื่อให้เห็นความต่างของ 2 ช่วงเวลา',
         remoteActions: [
           { label: '⚡ บ่าย 1 ธ.ค.: ดึงคำถามช่วงเช้า', action: 'afternoonMode', val: 'pull' },
           { label: '✏️ เช้า 2 ธ.ค.: ปรับแก้ตามเมนต์ผู้ทรงฯ', action: 'afternoonMode', val: 'refine' },
           { label: '↺ คืนค่าเริ่มต้น', action: 'afternoonMode', val: 'idle' }
         ],
-        script5: [
-          '“ต่อมาคือ <strong>บ่ายวันที่ 1 ธ.ค. ต่อเนื่องเช้าวันที่ 2 ธ.ค.</strong> กดเข้าปุ่มสีแดงเลือดหมู <strong>‘ใบงานบ่าย / ปรับปรุง Q&A’</strong> ครับ ทุกกลุ่มนั่งประจำฐานตัวเอง รับผิดชอบตอบ <strong>เฉพาะหมวดหลักของกลุ่ม</strong> (กลุ่ม 1 ตอบหมวด 1 ไล่ถึงกลุ่ม 5)',
-          '• <strong>บ่าย 1 ธ.ค.:</strong> ไม่ต้องพิมพ์คำถามใหม่ แค่กด <strong>‘เลือกทำ Q&A’</strong> <em>(กดปุ่มจำลองดึงคำถาม)</em> คำถามช่วงเช้าจะเด้งลงมาให้ตอบทันที รบกวนระบุ <strong>ข้อ 3 แหล่งอ้างอิง</strong> ทั้งสื่อและกฎหมายให้ครบครับ',
-          '• <strong>เช้า 2 ธ.ค.:</strong> ใช้ <strong>แถบตัวกรองด่วน</strong> คัดเฉพาะข้อที่มีข้อเสนอแนะหรือยังขาดกฎหมาย แล้วกด <strong>‘ปรับแก้ตามเมนต์’</strong> <em>(กดปุ่มจำลองเช้า 2 ธ.ค.)</em> ข้อเสนอแนะของผู้ทรงคุณวุฒิจะเด้งขึ้นเหนือช่องพิมพ์ให้ <strong>อ่านไปแก้ไปในหน้าจอเดียว</strong> จนสมบูรณ์ก่อนนำเสนอบ่ายวันพุธครับ”'
-        ],
-        script12: [
-          '“พอถึง <strong>ช่วงบ่ายวันที่ 1 ธ.ค. ต่อเนื่องถึงเช้าวันที่ 2 ธ.ค.</strong> เราจะกดเข้าปุ่มสีแดงเลือดหมู <strong>‘ใบงานบ่าย / ปรับปรุง Q&A’</strong> ครับ',
-          'ช่วงนี้ทุกกลุ่มจะไม่ย้ายโต๊ะแล้วครับ จะประจำกลุ่มเดิมเพื่อรับผิดชอบจัดทำและปรับปรุงคำตอบมาตรฐาน <strong>เฉพาะหมวดหลักของกลุ่มตนเอง</strong> (กลุ่มที่ 1 หมวดกฎหมายจราจร, กลุ่มที่ 2 คู่มือ/SOP เรียงไปจนถึงกลุ่มที่ 5 ครับ)',
-          '• <strong>บ่ายวันที่ 1 ธ.ค. (ร่างคำตอบ Q&A):</strong> ท่านไม่ต้องพิมพ์คำถามใหม่ครับ ระบบรวบรวมคำถามช่วงเช้าของทั้ง 5 กลุ่มในหมวดของท่านมารอไว้แล้ว เพียงกด <strong>‘เลือกทำ Q&A’</strong> <em>(กดปุ่มจำลองบ่าย 1 ธ.ค.)</em> ข้อความจะเด้งลงฟอร์มทันที รบกวนกรอก <strong>ข้อ 3 แหล่งอ้างอิง</strong> ให้ครบทั้ง <strong>3.1 สื่อ/PowerPoint</strong> และ <strong>3.2 ระเบียบ/กฎหมาย/มาตรา</strong> รวมถึงข้อควรระวังครับ',
-          '• <strong>เช้าวันที่ 2 ธ.ค. (ปรับปรุงร่างให้สมบูรณ์ก่อนนำเสนอ):</strong> ระบบมี <strong>แถบตัวกรองด่วน</strong> ให้หัวหน้ากลุ่มไล่เก็บงานได้ครบ 100% ทั้งข้อที่ <em>‘มีข้อเสนอแนะให้ปรับ’</em>, <em>‘ยังไม่ใส่กฎหมาย’</em> หรือ <em>‘ยังไม่ระบุผู้ตรวจสอบ’</em> และเมื่อกดปุ่ม <strong>‘ปรับแก้ตามเมนต์’</strong> <em>(กดปุ่มจำลองเช้า 2 ธ.ค.)</em> กล่องข้อเสนอแนะของผู้ทรงคุณวุฒิจะเด้งขึ้นมาอยู่เหนือช่องพิมพ์คำตอบทันที ทำให้อ่านไปปรับแก้ไปในหน้าจอเดียวได้สะดวกมากครับ”'
+        beats: [
+          { tag: 'กติกาช่วงนี้', text: '“ตั้งแต่ <strong>บ่ายวันที่ 1 ธ.ค. ถึงเช้าวันที่ 2 ธ.ค.</strong> กดปุ่มสีแดง <strong>‘ใบงานบ่าย / ปรับปรุง Q&A’</strong> ครับ ทุกกลุ่มนั่งฐานเดิม รับผิดชอบเฉพาะหมวดหลักของกลุ่ม (กลุ่ม 1 หมวด 1 ไล่ถึงกลุ่ม 5)”' },
+          { tag: 'บ่าย 1 ธ.ค. [กดปุ่ม 1]', text: '“<strong>บ่าย 1 ธ.ค.</strong> ไม่ต้องพิมพ์คำถามใหม่ แค่กด <strong>‘เลือกทำ Q&A’</strong> คำถามช่วงเช้าจะเด้งลงมาให้ตอบทันที รบกวนระบุ <strong>ข้อ 3 แหล่งอ้างอิง</strong> ทั้งสื่อและกฎหมายให้ครบครับ”' },
+          { tag: 'เช้า 2 ธ.ค. [กดปุ่ม 2]', text: '“<strong>เช้า 2 ธ.ค.</strong> ใช้ <strong>แถบตัวกรองด่วน</strong> หาข้อที่มีข้อเสนอแนะผู้ทรงคุณวุฒิหรือยังขาดกฎหมาย แล้วกด <strong>‘ปรับแก้ตามเมนต์’</strong> ข้อเสนอแนะจะเด้งขึ้นเหนือช่องพิมพ์ให้ <strong>อ่านไปแก้ไปในจอเดียว</strong> จนสมบูรณ์ก่อนนำเสนอครับ”' }
         ]
       },
       {
         id: 'review',
-        title: 'คลังความรู้ Q&A 5 หมวด & สิทธิ์ผู้ทรงคุณวุฒิ / DGA',
+        timeline: 'ขั้นตอนที่ 5 • สำหรับผู้ทรงคุณวุฒิ / วิทยากร / สพร. (DGA)',
+        title: 'คลังความรู้ Q&A ครบ 5 หมวด & การให้ข้อเสนอแนะ',
         shortTitle: '7. คลัง Q&A / เมนต์',
-        dur5: '30 วินาที',
-        dur12: '1 นาที',
-        cue: 'ผายมือชี้ตารางสิทธิ์สำหรับท่านผู้ทรงคุณวุฒิ วิทยากร และผู้แทน สพร. (DGA) ย้ำว่าความเห็นจะส่งตรงไปขึ้นหน้าแก้ไขของกลุ่มทันที',
+        duration: '30 วินาที',
+        cue: 'ผายมือชี้ตารางบทบาททั้ง 3 กลุ่ม ย้ำว่าข้อเสนอแนะจะส่งตรงขึ้นหน้าแก้ไขของกลุ่มทันที',
         remoteActions: [],
-        script5: [
-          '“สำหรับ <strong>ท่านผู้ทรงคุณวุฒิ วิทยากร และผู้แทน DGA</strong> รวมถึงทุกท่านที่ต้องการอ่านทบทวนครบทั้ง 5 หมวด ให้กดเข้าเมนู <strong>‘คลัง Q&A’</strong> ครับ',
-          'หน้านี้สามารถปรับ <strong>ขนาดตัวอักษรให้ใหญ่ขึ้น</strong> และกดอ่านเต็มจอได้สบายตา โดยท่านผู้ทรงคุณวุฒิและวิทยากรสามารถกดปุ่ม <strong>‘เพิ่มข้อเสนอแนะ’</strong> คอมเมนต์เพิ่มเติมในแต่ละข้อได้ทันทีโดยไม่ทับคำตอบเดิม และข้อเสนอแนะนั้นจะวิ่งไปขึ้นบนหน้าปรับแก้ของกลุ่มในเช้าวันที่ 2 ธ.ค. อัตโนมัติครับ”'
-        ],
-        script12: [
-          '“และสำหรับ <strong>ท่านผู้ทรงคุณวุฒิ คณะวิทยากร</strong> รวมถึง <strong>ผู้แทนจาก สพร. (DGA)</strong> และทุกท่านที่ต้องการเปิดอ่านทบทวนครบทั้ง 5 หมวด สามารถกดเข้าเมนู <strong>‘คลัง Q&A’</strong> ครับ',
-          '• สามารถกด <strong>ขยายขนาดตัวอักษร</strong> เป็น ‘ใหญ่’ หรือ ‘ใหญ่มาก’ และกด <strong>อ่านทีละข้อเต็มจอ</strong> ได้สบายตาครับ',
-          '• สำหรับ <strong>ท่านผู้ทรงคุณวุฒิและวิทยากร</strong> สามารถกดปุ่ม <strong>‘เพิ่มข้อเสนอแนะ’</strong> แสดงความเห็นเพิ่มเติมในแต่ละข้อได้ทันทีโดยไม่ไปทับคำตอบเดิมของกลุ่ม ซึ่งข้อเสนอแนะทั้งหมดจะไปแสดงบนกล่องเตือนเหนือช่องแก้ไขของกลุ่มในเช้าวันที่ 2 ธ.ค. โดยอัตโนมัติครับ',
-          '• ส่วน <strong>ผู้แทนจาก DGA</strong> สามารถเปิดคัดกรองและติดตามประเด็นได้ครบทั้ง 5 หมวดแบบเรียลไทม์ครับ”'
+        beats: [
+          { tag: 'เข้าคลัง Q&A', text: '“สำหรับ <strong>ท่านผู้ทรงคุณวุฒิ วิทยากร และผู้แทน DGA</strong> รวมถึงทุกท่านที่ต้องการอ่านทบทวนครบ 5 หมวด ให้กดเข้าเมนู <strong>‘คลัง Q&A’</strong> ครับ”' },
+          { tag: 'ฟีเจอร์เด่น', text: '“หน้านี้ปรับ <strong>ตัวอักษรใหญ่พิเศษ</strong> และกดอ่านเต็มจอทีละข้อได้ โดยท่านผู้ทรงคุณวุฒิและวิทยากรกดปุ่ม <strong>‘เพิ่มข้อเสนอแนะ’</strong> ได้ทันทีโดยไม่ทับคำตอบเดิม และความเห็นจะไปขึ้นให้กลุ่มปรับแก้ในเช้าวันที่ 2 ธ.ค. อัตโนมัติครับ”' }
         ]
       },
       {
         id: 'eval-end',
-        title: 'แบบประเมินนิรนาม 10 ข้อ & QR คู่มือใช้งาน',
+        timeline: 'ขั้นตอนที่ 6 • บ่ายวันพุธที่ 2 ธ.ค. & ปิดท้าย',
+        title: 'แบบประเมินนิรนาม 10 ข้อ & สแกนเก็บคู่มือใช้งาน',
         shortTitle: '8. ประเมิน & คู่มือ',
-        dur5: '45 วินาที',
-        dur12: '1.5 นาที',
-        cue: 'ชี้ไปที่ QR คู่มือบนจอเวที (กดปุ่มขยาย QR คู่มือให้สแกนได้ชัดทั้งห้อง) แล้วเปิดรับคำถามก่อนกล่าวขอบคุณ',
+        duration: '30 วินาที',
+        cue: 'กดปุ่ม "🔍 ขยาย QR คู่มือ" ให้คนทั้งห้องสแกนได้ชัด แล้วกล่าวขอบคุณปิดท้าย',
         remoteActions: [
           { label: '🔍 ขยาย QR คู่มือให้ใหญ่ขึ้น', action: 'zoomGuideQr' }
         ],
-        script5: [
-          '“สุดท้ายครับ ใน <strong>บ่ายวันพุธที่ 2 ธ.ค.</strong> รบกวนทุกท่านกดแท็บ <strong>‘แบบประเมินผล’</strong> บนหน้าบัตร เพื่อประเมิน 10 ข้อครับ ยืนยันว่าเป็น <strong>นิรนาม 100%</strong> ไม่เก็บชื่อหรือรหัสคู่กับคะแนน เมื่อส่งเสร็จบัตรของท่านจะครบ 4/4 กิจกรรม (100%) ทันทีครับ',
-          'ท่านใดอยากเก็บคู่มือแบบมีภาพประกอบไว้ดูย้อนหลัง สามารถ <strong>สแกน QR คู่มือบนหน้าจอ</strong> ตอนนี้ได้เลยครับ หรือกดดูได้จากในกลุ่ม LINE สัมมนา หากติดขัดตรงไหนติดต่อเจ้าหน้าที่โต๊ะลงทะเบียนได้ตลอด 3 วันครับ ขอบคุณครับ”'
-        ],
-        script12: [
-          '“สุดท้ายครับ ใน <strong>วันพุธที่ 2 ธ.ค. ช่วงบ่าย</strong> หลังจากนำเสนอผลงานครบทั้ง 5 ประเด็นแล้ว ขอความกรุณาทุกท่านแตะแท็บ <strong>‘แบบประเมินผล’</strong> บนหน้าบัตร E-Pass เพื่อร่วมให้คะแนนความพึงพอใจจำนวน 10 ข้อครับ',
-          'ขอเรียนยืนยันว่าแบบประเมินนี้เป็น <strong>ระบบนิรนาม 100% (Anonymous)</strong> ระบบจะแยกเก็บเฉพาะคะแนนและข้อเสนอแนะโดย <strong>ไม่ผูกกับชื่อหรือรหัสประจำตัวของท่าน</strong> เมื่อส่งเสร็จตราประทับบนหน้าบัตรของท่านจะครบ 4/4 กิจกรรม (100%) ทันทีครับ',
-          'และหากท่านใดกลัวจำขั้นตอนไม่หมด สามารถหยิบมือถือ <strong>สแกน QR คู่มือการใช้งานแบบมีภาพประกอบบนหน้าจอ</strong> ตอนนี้ได้เลยครับ <em>(กดปุ่มขยาย QR คู่มือ)</em> เดี๋ยวทีมงานจะส่งลิงก์ซ้ำในกลุ่ม LINE ด้วยครับ',
-          'ไม่ทราบว่าตอนนี้มีท่านใดลองสแกนบัตรแล้วติดขัด หรือมีข้อสงสัยตรงไหน ยกมือสอบถามได้เลยนะครับ... หากไม่มีคำถามแล้ว ขอขอบคุณทุกท่านมากครับ ขอให้ทุกท่านมีความสุขกับการสัมมนาตลอด 3 วันครับ ขอบคุณครับ”'
+        beats: [
+          { tag: 'ประเมินนิรนาม', text: '“สุดท้ายใน <strong>บ่ายวันที่ 2 ธ.ค.</strong> หลังนำเสนอครบ 5 ประเด็น รบกวนกดแท็บ <strong>‘แบบประเมินผล’</strong> บนหน้าบัตร ทำ 10 ข้อครับ ยืนยันว่าเป็น <strong>นิรนาม 100%</strong> ไม่เก็บชื่อคู่กับคะแนนครับ”' },
+          { tag: 'QR คู่มือ [กดขยาย QR]', text: '“ท่านใดอยากเก็บคู่มือแบบมีภาพประกอบไว้ดูย้อนหลัง <strong>สแกน QR บนจอตอนนี้</strong> หรือเปิดจากปุ่ม <strong>คู่มือใช้งาน</strong> บนหน้าบัตรได้เลยครับ หากติดขัดติดต่อโต๊ะลงทะเบียนได้ตลอด 3 วัน ขอบคุณครับ”' }
         ]
       }
     ];
@@ -594,27 +525,25 @@
     };
 
     let viewMode = detectInitialViewMode(); // 'stage' | 'presenter' | 'dual'
-    let scriptMode = '5min';                // '5min' | '12min'
     let scriptFontLevel = 2;                // 1..4
     let pairedWindowRef = null;
     let syncChannel = null;
     let lastPeerHeartbeat = 0;
 
-    // Timer State (Presenter)
-    let presTimerSec = 5 * 60;
+    // Timer State (5:00 fixed)
+    const TOTAL_PRESENTATION_SEC = 5 * 60;
+    let presTimerSec = TOTAL_PRESENTATION_SEC;
     let presTimerRunning = false;
     let presTimerInterval = null;
 
     function detectInitialViewMode() {
       const p = new URLSearchParams(window.location.search).get('mode');
       if (p === 'presenter' || p === 'stage' || p === 'dual') return p;
-      // เริ่มต้นเป็นโหมด "ทดลอง 2 จอคู่กัน" เพื่อให้เห็นการทำงานคู่กันทันที และกดแยกจอจริงได้ใน 1 คลิก
       return 'dual';
     }
 
     // ==================== INITIALIZATION & SYNC BUS ====================
     function initPresentationApp() {
-      // โหลด state ล่าสุดหากมีหน้าต่างอื่นเปิดอยู่แล้ว
       try {
         const saved = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || 'null');
         if (saved && typeof saved.slideIndex === 'number') {
@@ -622,7 +551,6 @@
         }
       } catch (e) {}
 
-      // 1. BroadcastChannel (ซิงค์ไวระดับ 1ms ระหว่าง 2 หน้าต่างบนโดเมนเดียวกัน)
       try {
         if ('BroadcastChannel' in window) {
           syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
@@ -630,24 +558,16 @@
         }
       } catch (e) {}
 
-      // 2. localStorage 'storage' event (สำรองสำหรับทุกเบราว์เซอร์)
       window.addEventListener('storage', (ev) => {
         if (ev.key === SYNC_STORAGE_KEY && ev.newValue) {
-          try {
-            const incoming = JSON.parse(ev.newValue);
-            applyIncomingState(incoming);
-          } catch (e) {}
+          try { applyIncomingState(JSON.parse(ev.newValue)); } catch (e) {}
         }
       });
 
-      // 3. postMessage (สำรองกรณีเปิดผ่านไฟล์โลคอล file:// หรือ popup ref)
       window.addEventListener('message', (ev) => {
-        if (ev.data && ev.data.__deckSync) {
-          handleIncomingSyncMessage(ev.data);
-        }
+        if (ev.data && ev.data.__deckSync) handleIncomingSyncMessage(ev.data);
       });
 
-      // Keyboard Shortcuts (ลูกศร ซ้าย/ขวา, Space, F เต็มจอ, เลข 1-8)
       document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
         const qaOpen = !document.getElementById('qa-modal')?.classList.contains('hidden');
@@ -672,17 +592,15 @@
         }
       });
 
-      // ซ่อนแถบเมนูด้านบนอัตโนมัติเมื่อกด Fullscreen ในโหมดจอเวที (Stage)
       document.addEventListener('fullscreenchange', updateTopBarVisibility);
 
-      // Heartbeat ตรวจการเชื่อมต่อระหว่าง 2 หน้าต่าง
       sendPing();
       setInterval(() => {
         sendPing();
         updateConnectionBadge();
       }, 2500);
 
-      setScriptMode('5min', false);
+      updatePresTimerUi();
       setViewMode(viewMode, false);
       renderAllViews();
       if (window.lucide) lucide.createIcons();
@@ -717,7 +635,6 @@
       if (msg.type === 'state' && msg.state) {
         applyIncomingState(msg.state);
       } else if (msg.type === 'ping') {
-        // ตอบกลับเพื่อให้หน้าต่างฝั่งตรงข้ามรู้ว่าเชื่อมต่อแล้ว
         const ack = { __deckSync: true, type: 'pong', from: viewMode, state };
         try { if (syncChannel) syncChannel.postMessage(ack); } catch (e) {}
         try { if (pairedWindowRef && !pairedWindowRef.closed) pairedWindowRef.postMessage(ack, '*'); } catch (e) {}
@@ -802,10 +719,7 @@
         targetUrl = u.toString();
       } catch (e) {}
 
-      // หากตอนนี้อยู่โหมด dual ให้สลับหน้าต่างหลักนี้เป็นจอเวที แล้วเปิดหน้าต่างใหม่เป็นจอบทพูดทันที
-      if (viewMode === 'dual') {
-        setViewMode('stage');
-      }
+      if (viewMode === 'dual') setViewMode('stage');
 
       const w = window.open(targetUrl, `ai_seminar_${targetMode}`, 'width=1280,height=780');
       if (w) {
@@ -827,7 +741,6 @@
       const clamped = Math.max(0, Math.min(SLIDES.length - 1, idx));
       if (clamped === state.slideIndex) return;
       state.slideIndex = clamped;
-      // รีเซ็ตสถานะลูกเล่นประจำสไลด์เมื่อเปลี่ยนหน้า
       state.badgeFocus = 'both';
       state.epassFlipped = false;
       state.mascotOpen = false;
@@ -837,23 +750,17 @@
       broadcastState();
       renderAllViews();
 
-      // เลื่อนบทพูดกลับด้านบนสุดของสไลด์ใหม่
       document.getElementById('pres-script-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
       document.getElementById('dual-script-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function nextSlide() {
-      if (state.slideIndex < SLIDES.length - 1) {
-        goToSlide(state.slideIndex + 1);
-      } else {
-        showToast('ถึงสไลด์สุดท้าย (สไลด์ที่ 8) แล้วครับ', 'info');
-      }
+      if (state.slideIndex < SLIDES.length - 1) goToSlide(state.slideIndex + 1);
+      else showToast('ถึงสไลด์สุดท้าย (สไลด์ที่ 8) แล้วครับ', 'info');
     }
 
     function prevSlide() {
-      if (state.slideIndex > 0) {
-        goToSlide(state.slideIndex - 1);
-      }
+      if (state.slideIndex > 0) goToSlide(state.slideIndex - 1);
     }
 
     function runRemoteAction(action, val) {
@@ -863,12 +770,10 @@
       else if (action === 'morningRound') state.morningRound = Number(val) || 1;
       else if (action === 'afternoonMode') state.afternoonMode = String(val || 'idle');
       else if (action === 'zoomGuideQr') state.guideQrZoomed = !state.guideQrZoomed;
-
       broadcastState();
       renderAllViews();
     }
 
-    // เรียกคำสั่งลูกเล่นจาก index ของ slide ปัจจุบันโดยตรง เพื่อป้องกันปัญหาเครื่องหมายคำพูด (") ชนกันใน attribute onclick
     function triggerSlideRemoteAction(actionIdx) {
       const slide = SLIDES[state.slideIndex];
       const item = slide && Array.isArray(slide.remoteActions) ? slide.remoteActions[actionIdx] : null;
@@ -888,7 +793,6 @@
       const total = SLIDES.length;
       const pct = Math.round(((state.slideIndex + 1) / total) * 100);
 
-      // 1. Render Stage View
       if (viewMode === 'stage') {
         const mount = document.getElementById('stage-slide-mount');
         if (mount) {
@@ -900,12 +804,10 @@
         renderGuideQrIfNeeded('stage-guide-qr', state.guideQrZoomed ? 230 : 165);
       }
 
-      // 2. Render Presenter View
       if (viewMode === 'presenter') {
         renderPresenterPane(slide);
       }
 
-      // 3. Render Dual View
       if (viewMode === 'dual') {
         const dualStage = document.getElementById('dual-stage-mount');
         if (dualStage) {
@@ -927,23 +829,31 @@
       new QRCode(el, { text: GUIDE_URL, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
     }
 
-    // ==================== PRESENTER PANE RENDERERS ====================
+    function buildBeatsHtml(beats) {
+      return (beats || []).map((b, i) => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-lg bg-gold-500/20 border border-gold-400/50 text-gold-300 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <div class="space-y-1 flex-1 min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200 text-[11px] font-extrabold">${b.tag}</span>
+            <p class="leading-relaxed">${b.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderPresenterPane(slide) {
       const total = SLIDES.length;
-      const is5Min = scriptMode === '5min';
-      const paragraphs = is5Min ? slide.script5 : slide.script12;
 
       document.getElementById('pres-slide-badge').textContent = `สไลด์ ${state.slideIndex + 1} / ${total}`;
       document.getElementById('pres-slide-title').textContent = slide.title;
-      document.getElementById('pres-duration-pill').textContent = `⏱️ ~${is5Min ? slide.dur5 : slide.dur12}`;
+      document.getElementById('pres-duration-pill').textContent = `⏱️ ${slide.duration}`;
       document.getElementById('pres-cue-text').textContent = slide.cue;
-      document.getElementById('pres-mode-tag').textContent = is5Min ? '⚡ โหมดกระชับ 5 นาที' : '📖 โหมดเต็ม 12 นาที';
+      document.getElementById('pres-timeline-tag').textContent = slide.timeline;
 
       const scriptEl = document.getElementById('pres-script-content');
-      scriptEl.className = `script-size-${scriptFontLevel} text-slate-100 space-y-3.5 font-normal select-text`;
-      scriptEl.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+      scriptEl.className = `script-size-${scriptFontLevel} text-slate-100 space-y-3 font-normal select-text`;
+      scriptEl.innerHTML = buildBeatsHtml(slide.beats);
 
-      // Remote Actions
       const remoteBox = document.getElementById('pres-remote-box');
       const remoteBtns = document.getElementById('pres-remote-buttons');
       if (slide.remoteActions && slide.remoteActions.length > 0) {
@@ -957,7 +867,6 @@
         remoteBox.classList.add('hidden');
       }
 
-      // Next / Prev Buttons
       document.getElementById('pres-btn-prev').disabled = state.slideIndex === 0;
       const nextBtn = document.getElementById('pres-btn-next');
       const nextLbl = document.getElementById('pres-btn-next-label');
@@ -967,10 +876,9 @@
         nextLbl.textContent = `อ่านจบแล้ว • ไปสไลด์ ${state.slideIndex + 2}: ${nextSlideObj.shortTitle.replace(/^\d+\.\s*/, '')}`;
       } else {
         nextBtn.disabled = true;
-        nextLbl.textContent = '✓ จบการนำเสนอครบทุกสไลด์แล้ว';
+        nextLbl.textContent = '✓ จบการนำเสนอครบทั้ง 8 สไลด์แล้ว';
       }
 
-      // Blackout Button State
       const bBtn = document.getElementById('btn-blackout');
       const bLbl = document.getElementById('btn-blackout-label');
       if (bBtn && bLbl) {
@@ -980,7 +888,6 @@
           : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition';
       }
 
-      // Mini Stage Preview
       const mini = document.getElementById('pres-mini-stage');
       if (mini) {
         mini.innerHTML = state.blackout
@@ -992,12 +899,10 @@
              </div>`;
       }
 
-      // Next Slide Card
       const nextObj = SLIDES[state.slideIndex + 1];
       document.getElementById('pres-next-title').textContent = nextObj ? `${state.slideIndex + 2}. ${nextObj.title}` : '— สไลด์สุดท้าย —';
       document.getElementById('pres-next-summary').textContent = nextObj ? nextObj.cue : 'เปิดรับคำถามและกล่าวขอบคุณผู้เข้าร่วมสัมมนา';
 
-      // Quick Jump Index
       document.getElementById('pres-slide-index-list').innerHTML = SLIDES.map((s, idx) => `
         <button type="button" onclick="goToSlide(${idx})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition ${
           idx === state.slideIndex
@@ -1005,20 +910,19 @@
             : (idx < state.slideIndex ? 'bg-slate-800/50 text-emerald-300 hover:bg-slate-800' : 'bg-slate-800/40 text-slate-300 hover:bg-slate-800')
         }">
           <span class="truncate">${idx < state.slideIndex ? '✓ ' : ''}${s.shortTitle}</span>
-          <span class="font-mono text-[10px] opacity-80 shrink-0">${is5Min ? s.dur5 : s.dur12}</span>
+          <span class="font-mono text-[10px] opacity-80 shrink-0">${s.duration}</span>
         </button>
       `).join('');
     }
 
     function renderDualPresenterPane(slide) {
       const total = SLIDES.length;
-      const is5Min = scriptMode === '5min';
-      const paragraphs = is5Min ? slide.script5 : slide.script12;
 
+      document.getElementById('dual-pres-timeline').textContent = slide.timeline;
       document.getElementById('dual-pres-title').textContent = `${state.slideIndex + 1}. ${slide.title}`;
-      document.getElementById('dual-pres-duration').textContent = `⏱️ ~${is5Min ? slide.dur5 : slide.dur12}`;
+      document.getElementById('dual-pres-duration').textContent = `⏱️ ${slide.duration}`;
       document.getElementById('dual-pres-cue').textContent = slide.cue;
-      document.getElementById('dual-script-content').innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('dual-script-content').innerHTML = buildBeatsHtml(slide.beats);
 
       const rBox = document.getElementById('dual-remote-box');
       const rBtns = document.getElementById('dual-remote-buttons');
@@ -1066,26 +970,36 @@
     function buildSlideVisualHtml(slideId, compact = false) {
       const qrBoxId = compact ? 'dual-guide-qr' : 'stage-guide-qr';
 
-      // SLIDE 1: COVER
-      if (slideId === 'cover') {
+      // SLIDE 1: OVERVIEW & 3-DAY TIMELINE
+      if (slideId === 'overview') {
         return `
-          <div class="text-center space-y-5 sm:space-y-6 py-4">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-gold-400/70 text-gold-300 text-xs sm:text-sm font-bold">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-              <span>สำนักงานตำรวจแห่งชาติ • ศจร.ตร. • สยศ.ตร.</span>
+          <div class="space-y-5 py-2">
+            <div class="text-center space-y-2.5">
+              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-gold-400/70 text-gold-300 text-xs font-bold">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>ศจร.ตร. • สยศ.ตร. • ใช้งานผ่านมือถือได้เลย ไม่ต้องติดตั้งแอป</span>
+              </div>
+              <h1 class="${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'} font-extrabold leading-tight text-white">
+                แนะนำระบบสัมมนา <span class="text-gold-400">“แชทบอท AI คู่หูจราจร”</span>
+              </h1>
             </div>
-            <h1 class="${compact ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl lg:text-6xl'} font-extrabold leading-tight tracking-tight text-white">
-              แนะนำการใช้งานระบบสัมมนา<br />
-              <span class="text-gold-400">“แชทบอท AI คู่หูจราจร”</span>
-            </h1>
-            <p class="${compact ? 'text-sm' : 'text-base sm:text-xl'} text-blue-100/90 max-w-3xl mx-auto">
-              ใช้งานครบจบผ่านโทรศัพท์มือถือของท่าน <strong>ไม่ต้องดาวน์โหลดแอป</strong><br />
-              เช็กอิน • บัตร E-Pass • ห้องพัก • ใบงาน 5 หมวด • แบบประเมินผล
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2 text-xs sm:text-sm">
-              <span class="px-4 py-2 rounded-2xl bg-black/30 border border-white/15 font-bold">📅 30 พ.ย. – 2 ธ.ค. 2569</span>
-              <span class="px-4 py-2 rounded-2xl bg-black/30 border border-white/15 font-bold">📍 โรงแรมไพน์เฮิร์สท จ.ปทุมธานี</span>
-              <span class="px-4 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold">📱 สแกน QR ที่ป้ายคล้องคอได้เลย</span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-5xl mx-auto text-xs sm:text-sm pt-1">
+              <div class="p-4 rounded-3xl bg-white/10 border-2 border-blue-400/60 space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-navy-700 text-gold-300 text-[11px] font-extrabold">วันที่ 1 • จันทร์ 30 พ.ย.</span>
+                <p class="font-extrabold text-base text-white">เช็กอิน &amp; บัตร E-Pass</p>
+                <p class="text-blue-100/90 text-xs">สแกนป้ายชื่อเปิดบัตร ตรวจห้องพัก ส่งหนังสือส่งตัว และทดลองคุยกับ AI</p>
+              </div>
+              <div class="p-4 rounded-3xl bg-amber-400/15 border-2 border-amber-400/70 space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">วันที่ 2 • อังคาร 1 ธ.ค.</span>
+                <p class="font-extrabold text-base text-gold-300">ใบงานเช้า 5 หมวด → บ่าย Q&amp;A</p>
+                <p class="text-amber-50/90 text-xs">เช้าระดมสมองหมุนเวียน 5 รอบ • บ่ายดึงคำถามมาตอบเฉพาะหมวดหลัก</p>
+              </div>
+              <div class="p-4 rounded-3xl bg-emerald-500/15 border-2 border-emerald-400/60 space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-extrabold">วันที่ 3 • พุธ 2 ธ.ค.</span>
+                <p class="font-extrabold text-base text-emerald-300">ปรับแก้ Q&amp;A → นำเสนอ &amp; ประเมิน</p>
+                <p class="text-emerald-50/90 text-xs">เช้าปรับแก้ตามเมนต์ผู้ทรงฯ • บ่ายนำเสนอ 5 หมวด และประเมิน 10 ข้อ</p>
+              </div>
             </div>
           </div>
         `;
@@ -1098,12 +1012,11 @@
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 1 • SMART BADGE</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 1 • ป้ายคล้องคอ SMART QR</span>
               <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">ป้ายคล้องคอ Smart QR — 2 ด้าน 2 หน้าที่</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto items-stretch">
-              <!-- ด้านหน้าป้าย -->
               <div class="${frontCls} rounded-3xl bg-white text-slate-900 overflow-hidden border-2 border-gold-400/60 flex flex-col transition-all duration-300">
                 <div class="bg-navy-700 text-white px-4 py-2.5 text-center">
                   <p class="text-[11px] text-gold-300 font-bold">ด้านหน้าป้าย (Smart QR ประจำตัว)</p>
@@ -1120,13 +1033,12 @@
                     </svg>
                   </div>
                   <div class="text-left bg-blue-50 rounded-2xl p-3 text-xs space-y-1 text-navy-900 font-semibold">
-                    <p>✅ 1. ยื่นสแกนเช็กอินเข้างานทุกเช้า (พร้อมเสียงต้อนรับ)</p>
-                    <p>✅ 2. สแกนด้วยมือถือท่านเพื่อเปิด <strong>บัตร E-Pass ส่วนตัว</strong></p>
+                    <p>✅ 1. ยื่นสแกนเช็กอินเข้างานทุกเช้า</p>
+                    <p>✅ 2. สแกนด้วยมือถือเปิด <strong>บัตร E-Pass ส่วนตัว</strong></p>
                   </div>
                 </div>
               </div>
 
-              <!-- ด้านหลังป้าย -->
               <div class="${backCls} rounded-3xl bg-white text-slate-900 overflow-hidden border-2 border-maroon-600/60 flex flex-col transition-all duration-300">
                 <div class="bg-maroon-700 text-white px-4 py-2.5 text-center">
                   <p class="text-[11px] text-gold-300 font-bold">ด้านหลังป้าย (ทดลองใช้งาน AI)</p>
@@ -1155,17 +1067,16 @@
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 2 • DIGITAL E-PASS</span>
-              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">สแกนด้านหน้าป้าย → เปิด “บัตรประจำตัว E-Pass”</h2>
+              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 2 • วันนี้ 30 พ.ย. (สแกนพร้อมกัน)</span>
+              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">บัตรประจำตัว E-Pass — แตะพลิกหน้า–หลังได้</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center max-w-5xl mx-auto">
-              <!-- บัตร 3D พลิกได้จริง -->
               <div class="md:col-span-7 space-y-3">
                 ${state.mascotOpen ? `
                   <div class="p-3 rounded-2xl bg-white text-slate-900 border-2 border-gold-400 shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 slide-enter">
                     <span class="text-xl">👮‍♂️</span>
-                    <span>“สวัสดีครับ พ.ต.อ.สมชาย! ท่านอยู่กลุ่มที่ 1 ห้องพัก 305 เช็กอินวันนี้เรียบร้อยแล้ว แตะบัตรเพื่อพลิกดูรายละเอียดได้เลยครับ!”</span>
+                    <span>“สวัสดีครับ พ.ต.อ.สมชาย! ท่านอยู่กลุ่มที่ 1 ห้องพัก 305 เช็กอินวันนี้เรียบร้อยแล้วครับ”</span>
                   </div>
                 ` : ''}
 
@@ -1194,7 +1105,7 @@
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center text-[10.5px]">
                           <div class="py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 font-bold">30 พ.ย.<br>✓ 08:25</div>
-                          <div class="py-1 rounded-lg bg-emerald-500/25 border border-emerald-400 font-bold">1 ธ.ค.<br>✓ 08:10</div>
+                          <div class="py-1 rounded-lg bg-white/10 border border-dashed border-white/30 text-white/60">1 ธ.ค.<br>รอเช็กอิน</div>
                           <div class="py-1 rounded-lg bg-white/10 border border-dashed border-white/30 text-white/60">2 ธ.ค.<br>รอเช็กอิน</div>
                         </div>
                       </div>
@@ -1228,18 +1139,17 @@
                     </div>
                   </div>
                 </div>
-                <p class="text-center text-xs text-gold-300 font-semibold">${state.epassFlipped ? '🔄 กำลังแสดง: ด้านหลังบัตร (QR ขยาย + ห้องพัก + กลุ่ม 5 กลุ่ม)' : '👆 แตะที่บัตรเพื่อพลิกดูด้านหลัง (ห้องพัก • กลุ่ม • ขยาย QR)'}</p>
+                <p class="text-center text-xs text-gold-300 font-semibold">${state.epassFlipped ? '🔄 กำลังแสดง: ด้านหลังบัตร (QR ขยาย + ห้องพัก + กลุ่ม 5 กลุ่ม)' : '👆 แตะที่ตัวบัตรเพื่อพลิกดูด้านหลัง (ห้องพัก • กลุ่ม • ขยาย QR)'}</p>
               </div>
 
-              <!-- Key Points -->
               <div class="md:col-span-5 space-y-2.5 text-xs sm:text-sm">
                 <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <p class="font-extrabold text-gold-300">🔒 ส่วนตัว 100%</p>
-                  <p class="text-blue-100/90 text-xs mt-0.5">แสดงข้อมูลเฉพาะเจ้าของป้ายที่สแกนเท่านั้น</p>
+                  <p class="text-blue-100/90 text-xs mt-0.5">เปิดดูได้เฉพาะเจ้าของ QR Code บนป้ายชื่อของท่าน</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <p class="font-extrabold text-emerald-300">✅ ตราประทับเช็กอิน 3 วันแบบสด</p>
-                  <p class="text-blue-100/90 text-xs mt-0.5">สแกนหน้าห้องปุ๊บ ขึ้นเครื่องหมายถูกสีเขียวพร้อมเวลาทันที</p>
+                  <p class="text-blue-100/90 text-xs mt-0.5">สแกนหน้าห้องปุ๊บ ขึ้นสีเขียวพร้อมเวลาทันที</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-amber-400/15 border border-amber-400/50">
                   <p class="font-extrabold text-gold-300">💡 ทิปสแกนผ่าน LINE</p>
@@ -1251,38 +1161,38 @@
         `;
       }
 
-      // SLIDE 4: PORTAL TOOLS (QUICK TOOLS, EDIT REQUEST, DOCS, DRESS CODE)
+      // SLIDE 4: PORTAL TOOLS
       if (slideId === 'portal-tools') {
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 2 (ต่อ) • PORTAL ESSENTIALS</span>
-              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">ปุ่มลัดและเมนูสำคัญบนหน้าบัตร E-Pass</h2>
+              <span class="text-xs font-bold uppercase tracking-widest text-gold-400">STEP 2 (ต่อ) • เครื่องมือบนหน้าบัตร</span>
+              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">ปุ่มลัด • ขอแก้ไขข้อมูล • เอกสาร • การแต่งกาย</h2>
             </div>
 
-            <div class="max-w-5xl mx-auto p-3.5 rounded-2xl bg-amber-400/15 border border-gold-400/60 flex flex-wrap items-center justify-center gap-2.5 text-xs font-extrabold text-gold-200">
+            <div class="max-w-5xl mx-auto p-3 rounded-2xl bg-amber-400/15 border border-gold-400/60 flex flex-wrap items-center justify-center gap-2.5 text-xs font-extrabold text-gold-200">
               <span class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/20 text-white">🔠 ปรับตัวอักษร ก- / ก+</span>
-              <span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950">📖 คู่มือใช้งานตามบทบาท</span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950">📖 คู่มือใช้งาน</span>
               <span class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/20 text-sky-200">📶 ก๊อปรหัส Wi-Fi 1 คลิก</span>
-              <span class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/20 text-emerald-200">📍 แผนที่โรงแรมไพน์เฮิร์สท</span>
+              <span class="px-3 py-1.5 rounded-xl bg-black/35 border border-white/20 text-emerald-200">📍 แผนที่โรงแรม</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto text-sm">
-              <div class="p-5 rounded-3xl bg-white/10 border-2 border-rose-400/60 space-y-2.5">
-                <div class="w-12 h-12 rounded-2xl bg-rose-500/25 border border-rose-400 flex items-center justify-center text-2xl">✏️</div>
-                <h3 class="font-extrabold text-lg text-white">ขอแก้ไข / แจ้งผู้แทน</h3>
-                <p class="text-xs text-blue-100/90 leading-relaxed">หากข้อมูลห้องพักไม่ตรง ส่งผู้แทน หรือมีแจ้งเตือนเอกสารขาด กดส่งคำขอพร้อม <strong>แนบไฟล์หนังสือส่งตัว (PDF/รูป)</strong> จากมือถือได้ทันที</p>
+              <div class="p-5 rounded-3xl bg-white/10 border-2 border-rose-400/60 space-y-2">
+                <div class="w-11 h-11 rounded-2xl bg-rose-500/25 border border-rose-400 flex items-center justify-center text-2xl">✏️</div>
+                <h3 class="font-extrabold text-base text-white">ขอแก้ไข / แจ้งผู้แทน</h3>
+                <p class="text-xs text-blue-100/90 leading-relaxed">ห้องพักไม่ตรง ส่งผู้แทน หรือเอกสารขาด กดแจ้งและ <strong>แนบไฟล์หนังสือส่งตัว</strong> จากมือถือได้เลย</p>
               </div>
 
-              <div class="p-5 rounded-3xl bg-white/10 border-2 border-sky-400/60 space-y-2.5">
-                <div class="w-12 h-12 rounded-2xl bg-sky-500/25 border border-sky-400 flex items-center justify-center text-2xl">📁</div>
-                <h3 class="font-extrabold text-lg text-white">กลุ่ม LINE &amp; คลังเอกสาร</h3>
-                <p class="text-xs text-blue-100/90 leading-relaxed">รวมปุ่มเข้า <strong>กลุ่ม LINE สัมมนา</strong> และโฟลเดอร์ <strong>Google Drive แยกครบทั้ง 3 วัน</strong> พร้อมกำหนดการทุกช่วง</p>
+              <div class="p-5 rounded-3xl bg-white/10 border-2 border-sky-400/60 space-y-2">
+                <div class="w-11 h-11 rounded-2xl bg-sky-500/25 border border-sky-400 flex items-center justify-center text-2xl">📁</div>
+                <h3 class="font-extrabold text-base text-white">กลุ่ม LINE &amp; คลังเอกสาร</h3>
+                <p class="text-xs text-blue-100/90 leading-relaxed">รวมปุ่มเข้า <strong>กลุ่ม LINE สัมมนา</strong> และโฟลเดอร์ <strong>Google Drive แยกครบ 3 วัน</strong></p>
               </div>
 
-              <div class="p-5 rounded-3xl bg-white/10 border-2 border-gold-400/70 space-y-2.5">
-                <div class="w-12 h-12 rounded-2xl bg-gold-500/25 border border-gold-400 flex items-center justify-center text-2xl">👔</div>
-                <h3 class="font-extrabold text-lg text-gold-300">การแต่งกาย 3 วัน</h3>
+              <div class="p-5 rounded-3xl bg-white/10 border-2 border-gold-400/70 space-y-2">
+                <div class="w-11 h-11 rounded-2xl bg-gold-500/25 border border-gold-400 flex items-center justify-center text-2xl">👔</div>
+                <h3 class="font-extrabold text-base text-gold-300">การแต่งกาย 3 วัน</h3>
                 <div class="space-y-1.5 text-xs">
                   <div class="p-2 rounded-xl bg-amber-500/20 border border-amber-400/50"><strong>เช้า 30 พ.ย.:</strong> ชุดปกติคอพับกากี</div>
                   <div class="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50"><strong>บ่าย 30 พ.ย. &amp; 1–2 ธ.ค.:</strong> ชุดสุภาพ</div>
@@ -1293,7 +1203,7 @@
         `;
       }
 
-      // SLIDE 5: MORNING WORKSHOP (WORLD CAFÉ 5 ROUNDS)
+      // SLIDE 5: MORNING WORKSHOP (1 ธ.ค. เช้า)
       if (slideId === 'morning') {
         const curR = Math.max(1, Math.min(5, Number(state.morningRound) || 1));
         const cats = [
@@ -1345,9 +1255,9 @@
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-amber-300">STEP 3 • วันที่ 1 ธ.ค. ช่วงเช้า (09.00–12.00 น.)</span>
-              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">☀️ ใบงานที่ 1 : ระดมสมองครบทั้ง 5 หมวด (World Café)</h2>
-              <p class="text-xs sm:text-sm text-blue-200">จำลองสถานะกลุ่มที่ 1 — <strong class="text-gold-300">รอบหมุนเวียนปัจจุบัน: รอบที่ ${curR} / 5</strong></p>
+              <span class="text-xs font-bold uppercase tracking-widest text-amber-300">STEP 3 • พรุ่งนี้ อังคาร 1 ธ.ค. ช่วงเช้า (09.00–12.00 น.)</span>
+              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">☀️ ใบงานที่ 1 : ระดมสมองครบ 5 หมวด (World Café)</h2>
+              <p class="text-xs sm:text-sm text-blue-200">จำลองกลุ่มที่ 1 — <strong class="text-gold-300">รอบหมุนเวียนปัจจุบัน: รอบที่ ${curR} / 5</strong></p>
             </div>
 
             <div class="max-w-5xl mx-auto space-y-4">
@@ -1360,7 +1270,7 @@
                 </div>
                 <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/50">
                   <p class="font-extrabold text-emerald-300">✓ กล่องสีเขียวกันถามซ้ำ</p>
-                  <p class="text-emerald-100/90 text-xs mt-0.5">เห็นข้อที่เพื่อนในกลุ่มเพิ่งส่งแบบเรียลไทม์ก่อนพิมพ์ส่ง</p>
+                  <p class="text-emerald-100/90 text-xs mt-0.5">เห็นข้อที่เพื่อนเพิ่งส่งแบบเรียลไทม์ก่อนพิมพ์ส่ง</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/50">
                   <p class="font-extrabold text-rose-200">📌 ส่งทีละ 1 ประเด็น</p>
@@ -1372,31 +1282,27 @@
         `;
       }
 
-      // SLIDE 6: AFTERNOON Q&A & DAY 3 MORNING REFINEMENT
+      // SLIDE 6: AFTERNOON Q&A (1 ธ.ค. บ่าย) + REFINEMENT (2 ธ.ค. เช้า)
       if (slideId === 'afternoon') {
         const isPull = state.afternoonMode === 'pull';
         const isRefine = state.afternoonMode === 'refine';
 
         if (isRefine) {
-          // โหมดจำลองเช้าวันที่ 2 ธ.ค.: แถบตัวกรองไล่เก็บงาน + กล่องข้อเสนอแนะผู้ทรงคุณวุฒิเหนือช่องแก้ไข
           return `
             <div class="space-y-4">
               <div class="text-center space-y-1">
-                <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider">STEP 4 (ต่อ) • เช้าวันที่ 2 ธ.ค. 69 (09.00–12.00 น.)</span>
-                <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">✏️ ปรับปรุงร่างคำตอบ Q&amp;A ให้สมบูรณ์ก่อนนำเสนอ</h2>
+                <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase">STEP 4 (ต่อ) • เช้าพุธที่ 2 ธ.ค. (09.00–12.00 น.)</span>
+                <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">✏️ ปรับปรุงร่างคำตอบ Q&amp;A ตามข้อเสนอแนะ</h2>
               </div>
 
               <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-                <!-- ซ้าย: แถบตัวกรองด่วนไล่เก็บงาน -->
                 <div class="md:col-span-5 bg-white text-slate-900 rounded-3xl p-4 border-2 border-amber-400 flex flex-col justify-between space-y-3">
                   <div class="space-y-2.5">
-                    <p class="text-xs font-extrabold text-navy-900">🎯 แถบตัวกรองด่วนไล่เก็บงาน (หัวหน้ากลุ่มตรวจครบ 100%)</p>
+                    <p class="text-xs font-extrabold text-navy-900">🎯 แถบตัวกรองด่วนไล่เก็บงานให้ครบ 100%</p>
                     <div class="flex flex-wrap gap-1.5 text-[10.5px] font-bold">
-                      <span class="px-2 py-1 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">ทั้งหมด (10)</span>
                       <span class="px-2 py-1 rounded-xl bg-amber-400 text-slate-950 border border-amber-600 shadow-xs">💬 มีข้อเสนอแนะให้ปรับ (3)</span>
                       <span class="px-2 py-1 rounded-xl bg-rose-50 text-maroon-800 border border-rose-300">⚖️ ยังไม่ใส่กฎหมาย (2)</span>
                       <span class="px-2 py-1 rounded-xl bg-blue-50 text-navy-800 border border-blue-200">📊 ยังไม่ใส่สื่อ/PPT (1)</span>
-                      <span class="px-2 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-300">⚠️ รอชื่อผู้ตรวจสอบ (2)</span>
                     </div>
 
                     <div class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-50/50 space-y-2">
@@ -1406,32 +1312,30 @@
                       </div>
                       <p class="text-xs font-extrabold text-navy-900">ถาม: เปิดรูปถ่ายใบขับขี่ในมือถือแทนตัวจริงได้หรือไม่?</p>
                       <div class="text-right">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs">✏️ ปรับแก้ตามเมนต์ →</span>
+                        <span class="inline-block px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">✏️ ปรับแก้ตามเมนต์ →</span>
                       </div>
                     </div>
                   </div>
-                  <p class="text-[11px] text-slate-500 bg-slate-100 p-2.5 rounded-xl">เมื่อกดแก้ไข ระบบจะอัปเดตทับข้อเดิมทันทีโดยเลขรหัส QA ไม่เปลี่ยน</p>
+                  <p class="text-[11px] text-slate-500 bg-slate-100 p-2.5 rounded-xl">กดบันทึกทับข้อเดิมได้เลย เลขรหัส QA ไม่เปลี่ยน</p>
                 </div>
 
-                <!-- ขวา: ฟอร์มแก้ไขพร้อมกล่องข้อเสนอแนะเด้งข้างบน -->
                 <div class="md:col-span-7 bg-white text-slate-900 rounded-3xl p-4 border-2 border-emerald-400 shadow-2xl space-y-2.5 text-xs">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-extrabold text-maroon-800 text-sm">✏️ กำลังปรับปรุงข้อ QA-004</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold">อ่านไปแก้ไปในหน้าจอเดียว</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold">อ่านไปแก้ไปในจอเดียว</span>
                   </div>
 
-                  <!-- กล่องข้อเสนอแนะผู้ทรงคุณวุฒิเหนือช่องแก้ไข -->
                   <div class="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-teal-50 border-2 border-amber-400 space-y-1.5 slide-enter">
-                    <p class="font-extrabold text-amber-950 text-[11.5px]">💬 ข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร (1 ความเห็น)</p>
+                    <p class="font-extrabold text-amber-950 text-[11.5px]">💬 ข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร</p>
                     <div class="p-2 rounded-xl bg-white border border-amber-300 text-[11px] space-y-0.5">
-                      <p class="font-extrabold text-teal-900">⭐ พ.ต.อ.หญิง จินดา กลับกลาย (ผู้ทรงคุณวุฒิ)</p>
-                      <p class="text-slate-800">“คำตอบชัดเจนแล้วครับ แนะนำให้เติม <strong>พ.ร.บ. แก้ไขเพิ่มเติม ฉบับที่ 12 พ.ศ. 2562</strong> และย้ำว่าต้องยอมรับแอปฯ <strong>ทางรัฐ</strong> ด้วยครับ”</p>
+                      <p class="font-extrabold text-teal-900">⭐ พ.ต.อ.หญิง จินดา (ผู้ทรงคุณวุฒิ)</p>
+                      <p class="text-slate-800">“แนะนำให้เติม <strong>พ.ร.บ. แก้ไขเพิ่มเติม ฉบับที่ 12 พ.ศ. 2562</strong> และย้ำแอปฯ <strong>ทางรัฐ</strong> ด้วยครับ”</p>
                     </div>
                   </div>
 
                   <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
                     <p class="font-bold text-emerald-900">2. คำตอบมาตรฐาน (ปรับปรุงแล้ว ✓)</p>
-                    <p class="text-slate-800 mt-0.5">ใช้ภาพถ่ายแทนไม่ได้ ต้องแสดงผ่านแอปฯ <strong>DLT QR Licence</strong> หรือแอปฯ <strong>ทางรัฐ</strong> เท่านั้น</p>
+                    <p class="text-slate-800 mt-0.5">ใช้ภาพถ่ายแทนไม่ได้ ต้องแสดงผ่านแอปฯ <strong>DLT QR Licence</strong> หรือ <strong>ทางรัฐ</strong> เท่านั้น</p>
                   </div>
 
                   <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300">
@@ -1444,16 +1348,14 @@
           `;
         }
 
-        // โหมดบ่ายวันที่ 1 ธ.ค.: ดึงคำถามช่วงเช้าลงฟอร์ม Q&A
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-rose-300">STEP 4 • วันที่ 1 ธ.ค. (บ่าย) – 2 ธ.ค. (เช้า)</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-rose-300">STEP 4 • บ่ายอังคาร 1 ธ.ค. → เช้าพุธ 2 ธ.ค.</span>
               <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">📘 ใบงานที่ 2 : จัดทำ &amp; ปรับปรุงคำตอบ Q&amp;A เฉพาะหมวดหลัก</h2>
             </div>
 
             <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-              <!-- คิวคำถามช่วงเช้า -->
               <div class="md:col-span-5 bg-white text-slate-900 rounded-3xl p-4 border-2 border-amber-400 flex flex-col justify-between space-y-3">
                 <div class="space-y-2">
                   <p class="text-xs font-extrabold text-navy-900">📋 คิวคำถามช่วงเช้าของทั้ง 5 กลุ่ม (ในหมวดที่ 1)</p>
@@ -1468,10 +1370,9 @@
                     </div>
                   </div>
                 </div>
-                <p class="text-[11px] text-slate-500 bg-slate-100 p-2.5 rounded-xl">กลุ่มที่ 1 ตอบหมวด 1 • กลุ่มที่ 2 ตอบหมวด 2 ... กลุ่มที่ 5 ตอบหมวด 5 (ไม่ต้องเดินย้ายโต๊ะ)</p>
+                <p class="text-[11px] text-slate-500 bg-slate-100 p-2.5 rounded-xl">กลุ่ม 1 ตอบหมวด 1 • กลุ่ม 2 ตอบหมวด 2 ... กลุ่ม 5 ตอบหมวด 5 (ประจำฐานเดิม)</p>
               </div>
 
-              <!-- ฟอร์ม Q&A -->
               <div class="md:col-span-7 bg-white text-slate-900 rounded-3xl p-4 border-2 ${isPull ? 'border-emerald-400 shadow-2xl' : 'border-white/30'} space-y-2.5 text-xs transition">
                 <div class="flex items-center justify-between">
                   <span class="font-extrabold text-maroon-800 text-sm">แบบฟอร์ม Q&amp;A (1 ข้อ / 1 ใบงาน)</span>
@@ -1486,14 +1387,11 @@
                   <p class="text-slate-700 mt-0.5">ใช้แทนไม่ได้ ต้องแสดงผ่านแอปฯ DLT QR Licence หรือแอปฯ ทางรัฐ เท่านั้น</p>
                 </div>
                 <div class="p-2.5 rounded-xl bg-blue-50 border-2 border-blue-400 space-y-1">
-                  <p class="font-extrabold text-navy-900">⭐ 3. แหล่งอ้างอิง (สำคัญมาก! รบกวนระบุครบทั้ง 2 ช่อง)</p>
+                  <p class="font-extrabold text-navy-900">⭐ 3. แหล่งอ้างอิง (รบกวนระบุครบทั้ง 2 ช่อง)</p>
                   <div class="grid grid-cols-2 gap-2 text-[11px]">
                     <div class="p-1.5 rounded-lg bg-white border border-blue-200"><strong>3.1 สื่อ / PowerPoint:</strong><br>อินโฟกราฟิก ศจร.ตร.</div>
                     <div class="p-1.5 rounded-lg bg-white border border-rose-200"><strong>3.2 ระเบียบ / กฎหมาย:</strong><br>พ.ร.บ.จราจรทางบก ม.31/1</div>
                   </div>
-                </div>
-                <div class="p-2 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
-                  ⚠️ 4. ข้อควรระวัง / ข้อยกเว้น (ถ้ามี)
                 </div>
               </div>
             </div>
@@ -1506,8 +1404,8 @@
         return `
           <div class="space-y-5">
             <div class="text-center space-y-1">
-              <span class="text-xs font-bold uppercase tracking-widest text-teal-300">STEP 5 • KNOWLEDGE BASE &amp; REVIEW</span>
-              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">📚 คลังความรู้ Q&amp;A ครบ 5 หมวด &amp; ข้อเสนอแนะ</h2>
+              <span class="text-xs font-bold uppercase tracking-widest text-teal-300">STEP 5 • คลังความรู้ Q&amp;A &amp; ข้อเสนอแนะ</span>
+              <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">📚 คลัง Q&amp;A ครบ 5 หมวด (แยกสิทธิ์ตามบทบาท)</h2>
             </div>
 
             <div class="max-w-4xl mx-auto space-y-4">
@@ -1515,26 +1413,26 @@
                 <div class="p-4 rounded-3xl bg-white/10 border border-blue-300/40 space-y-1.5">
                   <span class="text-2xl">👥</span>
                   <h3 class="font-extrabold text-white">ผู้เข้าร่วมสัมมนา</h3>
-                  <p class="text-xs text-blue-100/90">เปิดอ่านคลัง Q&amp;A ได้ครบทั้ง 5 หมวด พร้อมอ่านความเห็นผู้ทรงคุณวุฒิเพื่อปรับปรุงคำตอบก่อนนำเสนอ</p>
+                  <p class="text-xs text-blue-100/90">อ่านคลัง Q&amp;A ครบทั้ง 5 หมวด และดูข้อเสนอแนะเพื่อนําไปปรับปรุงก่อนนำเสนอ</p>
                 </div>
                 <div class="p-4 rounded-3xl bg-amber-400/20 border-2 border-gold-400 space-y-1.5">
                   <span class="text-2xl">⭐</span>
                   <h3 class="font-extrabold text-gold-300">ผู้ทรงคุณวุฒิ / วิทยากร</h3>
-                  <p class="text-xs text-amber-50">ปรับขนาดตัวอักษรใหญ่สบายตา อ่านเต็มจอทีละข้อ และกด <strong>“💬 เพิ่มข้อเสนอแนะ”</strong> ได้ทุกหมวดโดยไม่ทับคำตอบกลุ่ม</p>
+                  <p class="text-xs text-amber-50">ปรับตัวอักษรใหญ่พิเศษ อ่านเต็มจอ และกด <strong>“💬 เพิ่มข้อเสนอแนะ”</strong> ส่งตรงขึ้นหน้าแก้ไขของกลุ่มทันที</p>
                 </div>
                 <div class="p-4 rounded-3xl bg-white/10 border border-teal-300/40 space-y-1.5">
                   <span class="text-2xl">👁️</span>
                   <h3 class="font-extrabold text-teal-200">ผู้แทน สพร. (DGA)</h3>
-                  <p class="text-xs text-blue-100/90">คัดกรองและติดตามคำถาม–คำตอบ แหล่งอ้างอิง และข้อเสนอแนะได้ครบทั้ง 5 หมวดแบบเรียลไทม์</p>
+                  <p class="text-xs text-blue-100/90">คัดกรองและติดตามคำถาม–คำตอบ แหล่งอ้างอิง และข้อเสนอแนะได้ครบ 5 หมวดแบบเรียลไทม์</p>
                 </div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-black/30 border border-white/15 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-bold text-teal-200">
-                <span>🔍 ค้นหาคำสำคัญ/มาตราได้ทันที</span>
+              <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-bold text-teal-200">
+                <span>🔍 ค้นหามาตรา/คำสำคัญได้ทันที</span>
                 <span>•</span>
-                <span>🔠 ปรับขนาดตัวอักษร ปกติ / ใหญ่ / ใหญ่มาก</span>
+                <span>🔠 ปรับตัวอักษร ปกติ / ใหญ่ / ใหญ่มาก</span>
                 <span>•</span>
-                <span>⤢ โหมดอ่านทีละข้อเต็มจอ</span>
+                <span>⤢ อ่านทีละข้อเต็มจอ</span>
               </div>
             </div>
           </div>
@@ -1545,12 +1443,11 @@
       return `
         <div class="space-y-5">
           <div class="text-center space-y-1">
-            <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">STEP 6 • FINAL STEP (วันที่ 2 ธ.ค. บ่าย)</span>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">STEP 6 • บ่ายพุธที่ 2 ธ.ค. &amp; สแกนเก็บคู่มือ</span>
             <h2 class="${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-4xl'} font-extrabold">⭐ แบบประเมินนิรนาม 10 ข้อ &amp; คู่มือใช้งาน</h2>
           </div>
 
           <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <!-- ซ้าย: แบบประเมินนิรนาม -->
             <div class="${state.guideQrZoomed ? 'md:col-span-5 opacity-75' : 'md:col-span-7'} space-y-3 transition-all">
               <div class="p-5 rounded-3xl bg-emerald-500/15 border-2 border-emerald-400/70 space-y-2">
                 <div class="flex items-center gap-2 text-emerald-300 font-extrabold text-base">
@@ -1558,7 +1455,7 @@
                   <span>แบบประเมินความพึงพอใจ 10 ข้อ (นิรนาม 100%)</span>
                 </div>
                 <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">
-                  เปิดแท็บ <strong>“⭐ แบบประเมินผล”</strong> บนหน้าบัตร E-Pass ของท่าน ระบบ <strong>ไม่บันทึกชื่อหรือรหัสคู่กับคะแนน</strong> เพื่อนำข้อเสนอแนะไปพัฒนาแชทบอท AI คู่หูจราจรให้สมบูรณ์ที่สุด
+                  เปิดแท็บ <strong>“⭐ แบบประเมินผล”</strong> บนหน้าบัตร E-Pass ระบบ <strong>ไม่บันทึกชื่อหรือรหัสคู่กับคะแนน</strong> เพื่อนำไปพัฒนาแชทบอท AI คู่หูจราจรให้สมบูรณ์ที่สุด
                 </p>
               </div>
 
@@ -1573,7 +1470,6 @@
               </div>
             </div>
 
-            <!-- ขวา: QR คู่มือผู้เข้าร่วมสัมมนา (สแกนได้จริงจากหน้าจอ!) -->
             <div class="${state.guideQrZoomed ? 'md:col-span-7 stage-spotlight-active' : 'md:col-span-5'} bg-white text-slate-900 rounded-3xl p-5 text-center space-y-3 shadow-2xl border-2 border-gold-400 transition-all">
               <span class="inline-block px-3 py-0.5 rounded-full bg-navy-800 text-gold-300 text-xs font-extrabold">📖 สแกนเก็บคู่มือไว้ดูย้อนหลัง</span>
               <div class="inline-block p-2.5 bg-white rounded-2xl border-2 border-slate-200 shadow-inner">
@@ -1589,32 +1485,7 @@
       `;
     }
 
-    // ==================== SCRIPT LENGTH, FONT & TIMER CONTROLS ====================
-    function setScriptMode(mode, shouldRender = true) {
-      scriptMode = mode === '12min' ? '12min' : '5min';
-      const is5 = scriptMode === '5min';
-
-      const b5 = document.getElementById('btn-script-5min');
-      const b12 = document.getElementById('btn-script-12min');
-      if (b5 && b12) {
-        b5.className = is5 ? 'px-3 py-1.5 rounded-lg font-extrabold bg-gold-500 text-slate-950 transition' : 'px-3 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition';
-        b12.className = !is5 ? 'px-3 py-1.5 rounded-lg font-extrabold bg-gold-500 text-slate-950 transition' : 'px-3 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition';
-      }
-
-      const d5 = document.getElementById('dual-btn-5min');
-      const d12 = document.getElementById('dual-btn-12min');
-      if (d5 && d12) {
-        d5.className = is5 ? 'px-2 py-0.5 rounded-md font-extrabold bg-gold-500 text-slate-950' : 'px-2 py-0.5 rounded-md font-bold bg-slate-700 text-slate-300';
-        d12.className = !is5 ? 'px-2 py-0.5 rounded-md font-extrabold bg-gold-500 text-slate-950' : 'px-2 py-0.5 rounded-md font-bold bg-slate-700 text-slate-300';
-      }
-
-      if (!presTimerRunning) {
-        presTimerSec = is5 ? 5 * 60 : 12 * 60;
-        updatePresTimerUi();
-      }
-      if (shouldRender) renderAllViews();
-    }
-
+    // ==================== FONT & 5-MIN TIMER CONTROLS ====================
     function adjustScriptFont(delta) {
       scriptFontLevel = Math.max(1, Math.min(4, scriptFontLevel + delta));
       const lbl = document.getElementById('script-font-label');
@@ -1642,7 +1513,7 @@
         presTimerInterval = null;
         if (btn) { btn.textContent = 'ต่อ'; btn.className = 'px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10.5px]'; }
       } else {
-        if (presTimerSec <= 0) presTimerSec = scriptMode === '5min' ? 5 * 60 : 12 * 60;
+        if (presTimerSec <= 0) presTimerSec = TOTAL_PRESENTATION_SEC;
         presTimerRunning = true;
         if (btn) { btn.textContent = 'พัก'; btn.className = 'px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[10.5px]'; }
         presTimerInterval = setInterval(() => {
@@ -1650,7 +1521,7 @@
           updatePresTimerUi();
           if (presTimerSec <= 0) {
             togglePresTimer();
-            showToast('หมดเวลาที่ตั้งไว้แล้วครับ', 'warning');
+            showToast('ครบเวลา 5 นาทีแล้วครับ', 'warning');
           }
         }, 1000);
       }
@@ -1658,7 +1529,7 @@
 
     function resetPresTimer() {
       if (presTimerRunning) togglePresTimer();
-      presTimerSec = scriptMode === '5min' ? 5 * 60 : 12 * 60;
+      presTimerSec = TOTAL_PRESENTATION_SEC;
       const btn = document.getElementById('pres-timer-btn');
       if (btn) btn.textContent = 'เริ่ม';
       updatePresTimerUi();
