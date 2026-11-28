@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ใบงานที่ 2 ช่วงบ่าย (จัดทำคำตอบ Q&amp;A เฉพาะหมวด) - AI คู่หูจราจร</title>
+  <title>ใบงานที่ 2 (จัดทำ &amp; ปรับปรุงคำตอบ Q&amp;A เฉพาะหมวด) - AI คู่หูจราจร</title>
 
   <!-- Google Fonts: Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,8 +64,8 @@
           <i data-lucide="book-open-check" class="w-5 h-5 text-gold-400"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-[11px] font-bold tracking-wider uppercase text-gold-400 leading-none truncate">ศูนย์บริหารงานจราจร ตร. (ศจร.ตร.) • วันที่ 2 (1 ธ.ค. 2569)</p>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate mt-0.5">ใบงานที่ 2 ช่วงบ่าย : จัดทำคลังความรู้ Q&amp;A (เฉพาะหมวดหลัก)</h1>
+          <p class="text-[11px] font-bold tracking-wider uppercase text-gold-400 leading-none truncate">ศูนย์บริหารงานจราจร ตร. (ศจร.ตร.) • 1 ธ.ค. (บ่าย) – 2 ธ.ค. 2569 (เช้า)</p>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate mt-0.5">ใบงานที่ 2 : จัดทำ &amp; ปรับปรุงคลังความรู้ Q&amp;A (เฉพาะหมวดหลัก)</h1>
           <div class="flex items-center gap-1.5 text-[11px] text-blue-100/90 mt-0.5">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 inline-block shrink-0"></span>
             <span id="sync-text" class="truncate">กำลังเชื่อมต่อฐานข้อมูล Google Sheets...</span>
@@ -102,7 +102,7 @@
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="no-print max-w-5xl w-full mx-auto px-3.5 sm:px-5 py-4 space-y-4 flex-1 pb-12">
 
-    <!-- 1. การ์ดแสดงตัวตน บทบาทสิทธิ์ และหมวดรับผิดชอบช่วงบ่าย -->
+    <!-- 1. การ์ดแสดงตัวตน บทบาทสิทธิ์ และหมวดรับผิดชอบหลัก -->
     <section id="role-banner-card" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-maroon-700/25 shadow-xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -275,19 +275,31 @@
       </div>
     </section>
 
-    <!-- 5. ฟอร์มกรอกใบงานที่ 2 (จัดทำคำตอบ Q&A 1 ข้อต่อ 1 การส่ง) -->
+    <!-- 5. ฟอร์มกรอกใบงานที่ 2 (จัดทำ & ปรับปรุงคำตอบ Q&A 1 ข้อต่อ 1 การส่ง) -->
     <section id="qa-form-card" class="bg-white rounded-3xl border-2 border-maroon-700/25 shadow-sm overflow-hidden">
       <div class="px-5 py-3.5 bg-gradient-to-r from-maroon-800 via-maroon-700 to-navy-800 text-white flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-extrabold text-base sm:text-lg leading-tight">แบบฟอร์มใบงานกลุ่มย่อย : จัดทำคำถาม–คำตอบมาตรฐาน (Q&amp;A)</h2>
-          <p class="text-xs text-rose-100 mt-0.5">แยก 1 ประเด็นคำถาม ต่อ 1 ใบงาน พร้อมระบุแหล่งอ้างอิงทั้งสื่อและระเบียบ/กฎหมายให้ครบถ้วน</p>
+          <h2 class="font-extrabold text-base sm:text-lg leading-tight">แบบฟอร์มใบงานกลุ่มย่อย : จัดทำ &amp; ปรับปรุงคำถาม–คำตอบมาตรฐาน (Q&amp;A)</h2>
+          <p class="text-xs text-rose-100 mt-0.5">แยก 1 ประเด็นคำถาม ต่อ 1 ใบงาน • ใช้ต่อเนื่องตั้งแต่บ่าย 1 ธ.ค. ถึงเช้า 2 ธ.ค. เพื่อปรับแก้ตามข้อเสนอแนะให้สมบูรณ์</p>
         </div>
-        <span id="qa-edit-badge" class="hidden px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">✏️ กำลังแก้ไข Q&amp;A</span>
+        <span id="qa-edit-badge" class="hidden px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">✏️ กำลังแก้ไข / ปรับปรุง Q&amp;A</span>
       </div>
 
       <form id="qa-form" onsubmit="submitQAForm(event)" class="p-4 sm:p-6 space-y-4 text-sm sm:text-base">
         <input type="hidden" id="qa-edit-id" value="" />
         <input type="hidden" id="qa-ref-issue-id" value="" />
+
+        <!-- [อัปเกรดจุดที่ 1] กล่องแสดงข้อเสนอแนะของผู้ทรงคุณวุฒิ / วิทยากร ขึ้นมาให้เห็นทันทีขณะกดแก้ไข -->
+        <div id="qa-edit-comments-banner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50/90 to-teal-50 border-2 border-amber-400 shadow-xs space-y-2.5 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-extrabold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="message-square-text" class="w-4 h-4 text-teal-700 shrink-0"></i>
+              <span id="qa-edit-comments-title">💬 ข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร สำหรับปรับปรุงข้อนี้ (0 ความเห็น)</span>
+            </p>
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10.5px] font-extrabold shrink-0">อ่านไปแก้ไปในหน้าจอเดียว</span>
+          </div>
+          <div id="qa-edit-comments-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
+        </div>
 
         <!-- แถบเชื่อมโยงกับประเด็นช่วงเช้า (Ref_Issue_ID) -->
         <div id="qa-ref-banner" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-950">
@@ -416,7 +428,7 @@
       </form>
     </section>
 
-    <!-- 6. รายการคำตอบ Q&A ที่บันทึกแล้วในหมวดนี้ (กันตอบซ้ำ + แสดงข้อเสนอแนะผู้ทรงคุณวุฒิ + แก้ไข/ลบ) -->
+    <!-- 6. รายการคำตอบ Q&A ที่บันทึกแล้วในหมวดนี้ (กันตอบซ้ำ + ตัวกรองด่วนไล่เก็บงานให้สมบูรณ์ + ข้อเสนอแนะผู้ทรงคุณวุฒิ) -->
     <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 bg-emerald-50/75 border-b border-emerald-200 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -425,13 +437,16 @@
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700 shrink-0"></i>
               <span id="saved-qa-title">รายการคำตอบ Q&amp;A ที่บันทึกแล้วในหมวดที่ 1 (<span id="saved-qa-count" class="font-mono text-emerald-800">0</span> ข้อ)</span>
             </h3>
-            <p class="text-xs text-emerald-900/80 mt-0.5">ดูคำตอบที่เพื่อนในกลุ่มส่งแล้วเพื่อป้องกันการตอบซ้ำ รวมถึงอ่านข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร</p>
+            <p class="text-xs text-emerald-900/80 mt-0.5">ใช้ตัวกรองด่วนด้านล่างเพื่อไล่ปรับปรุงคำตอบตามข้อเสนอแนะและเติมแหล่งอ้างอิงให้สมบูรณ์ครบ 100% ก่อนนำเสนอ</p>
           </div>
           <div id="saved-qa-scope-bar" class="flex items-center gap-1 bg-white p-1 rounded-xl border border-emerald-200 text-xs">
             <button type="button" id="qa-scope-cat" onclick="setQaListScope('cat')" class="px-2.5 py-1 rounded-lg font-bold transition">เฉพาะหมวดนี้</button>
             <button type="button" id="qa-scope-all" onclick="setQaListScope('all')" class="px-2.5 py-1 rounded-lg font-semibold transition">ดูครบ 5 หมวด</button>
           </div>
         </div>
+
+        <!-- [อัปเกรดจุดที่ 2] แถบตัวกรองด่วนไล่เก็บงานให้สมบูรณ์ (สำหรับเช้าวันที่ 2 ธ.ค.) -->
+        <div id="saved-qa-quality-filters" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
 
         <div class="relative">
           <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -556,7 +571,7 @@
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyzFnUSHX2NoQ7jDrhtsd9pcOJPkyVjwLzn8RXkFltz6NfxLgGrzE-aqMKJT8HXH2eq/exec";
     const ADMIN_PASSCODE = "2569";
 
-    // โครงสร้าง 5 หมวดหมู่หลักและขอบเขตเนื้อหา (ช่วงบ่าย กลุ่มที่ N รับผิดชอบเฉพาะหมวดที่ N)
+    // โครงสร้าง 5 หมวดหมู่หลักและขอบเขตเนื้อหา (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า: กลุ่มที่ N รับผิดชอบเฉพาะหมวดที่ N)
     const CATEGORIES = [
       {
         no: 1,
@@ -608,11 +623,12 @@
       name: '',
       roleLevel: 'participant',
       rawRoleText: '',
-      baseGroup: 0 // กลุ่มประจำตัว (1–5) ซึ่งช่วงบ่ายจะรับผิดชอบเฉพาะหมวดที่ตรงกับเลขกลุ่มตนเอง
+      baseGroup: 0 // กลุ่มประจำตัว (1–5) ซึ่งรับผิดชอบเฉพาะหมวดที่ตรงกับเลขกลุ่มตนเอง
     };
 
     let activeCategory = Number(safeGet('ws2_afternoon_cat', '1')) || 1;
-    let qaListScope = 'cat'; // 'cat' | 'all'
+    let qaListScope = 'cat';         // 'cat' | 'all'
+    let qaQualityFilter = 'all';     // 'all' | 'has_comments' | 'missing_law' | 'missing_media' | 'missing_reviewer'
     let queueCollapsed = false;
     let hasLoadedOnce = false;
     let isMutating = false;
@@ -653,7 +669,6 @@
       const unit = String(p?.mainUnit || p?.unitDetail || '').trim();
       const wr = String(p?.workshopRole || '').trim();
       if (role.includes('คณะทำงาน') || unit.includes('สยศ.ตร.')) return 'admin';
-      // ผู้แทน DGA / สพร. เป็นบุคคลภายนอก ดูข้อมูลได้อย่างเดียว (ไม่สามารถบันทึกหรือให้ข้อเสนอแนะได้)
       if (role.toUpperCase().includes('DGA') || unit.toUpperCase().includes('DGA') || role.includes('สพร.') || unit.includes('สพร.')) {
         return 'dga_viewer';
       }
@@ -663,17 +678,14 @@
       return 'participant';
     }
 
-    // ช่วงบ่าย: ผู้เข้าร่วมสัมมนาที่ถูกจัดกลุ่มไว้แล้ว จะถูกล็อกให้ทำเฉพาะหมวดหลักของกลุ่มตนเอง (กลุ่ม N = หมวด N)
     function isCategoryLockedToGroup() {
       return userCtx.roleLevel === 'participant' && userCtx.baseGroup >= 1 && userCtx.baseGroup <= 5;
     }
 
-    // สิทธิ์ในการกรอก/ตอบคำถาม Q&A — เฉพาะผู้เข้าร่วมสัมมนา และคณะทำงาน (Admin) เท่านั้น (วิทยากร/ผู้ทรงคุณวุฒิ และ DGA ดูอย่างเดียว)
     function canAnswerQA() {
       return userCtx.roleLevel === 'admin' || userCtx.roleLevel === 'participant';
     }
 
-    // สิทธิ์ในการแก้ไข/ลบ Q&A — เฉพาะคณะทำงาน (Admin) และผู้เข้าร่วมสัมมนาในหมวดของกลุ่มตนเองเท่านั้น
     function canModifyQA(qa) {
       if (!qa) return false;
       if (!canAnswerQA()) return false;
@@ -684,12 +696,10 @@
       return true;
     }
 
-    // สิทธิ์ในการบันทึกข้อเสนอแนะ (Comment) — เฉพาะคณะทำงานและผู้ทรงคุณวุฒิ/วิทยากรตำรวจ (ผู้แทน DGA ดูอย่างเดียว)
     function canAddComment() {
       return userCtx.roleLevel === 'admin' || userCtx.roleLevel === 'reviewer';
     }
 
-    // สิทธิ์ในการลบข้อเสนอแนะ (Admin ลบได้ทั้งหมด / ผู้ทรงคุณวุฒิ-วิทยากร ลบเฉพาะของตนเอง)
     function canDeleteComment(commentObj) {
       if (userCtx.roleLevel === 'admin') return true;
       if (userCtx.roleLevel === 'reviewer') {
@@ -730,7 +740,7 @@
 
       if (urlGroup) {
         userCtx.baseGroup = urlGroup;
-        activeCategory = urlGroup; // ช่วงบ่าย: กลุ่ม N ทำเฉพาะหมวด N
+        activeCategory = urlGroup;
       } else if (urlCat) {
         activeCategory = urlCat;
         if (userCtx.roleLevel === 'reviewer') userCtx.baseGroup = urlCat;
@@ -852,6 +862,13 @@
 
         updateCrossPageLinks();
         renderEverything();
+
+        // อัปเดตกล่องข้อเสนอแนะบนฟอร์มแก้ไขหากกำลังแก้ไขข้อเดิมอยู่ (กรณีมีผู้ทรงคุณวุฒิเมนต์เข้ามาใหม่สดๆ)
+        const editingId = document.getElementById('qa-edit-id')?.value;
+        if (editingId) {
+          const editingQa = afternoonQAs.find(q => q.qaId === editingId);
+          if (editingQa) renderEditCommentsBanner(editingQa);
+        }
 
         // อัปเดตเนื้อหาใน Reader Modal หากกำลังเปิดค้างอยู่
         if (readerActiveQAId && !document.getElementById('qa-reader-modal')?.classList.contains('hidden')) {
@@ -975,7 +992,7 @@
       const queueSubHint = document.getElementById('queue-sub-hint');
       if (queueSubHint) {
         if (isReviewer) {
-          queueSubHint.innerHTML = 'รวมประเด็นที่กลุ่มที่ 1–5 ระดมสมองไว้เมื่อเช้า — แตะ <strong>“👁️ ดูคำตอบ / เมนต์”</strong> ในข้อที่ตอบแล้วเพื่ออ่านและบันทึกข้อเสนอแนะเพิ่มเติม';
+          queueSubHint.innerHTML = 'รวมประเด็นที่กลุ่มที่ 1–5 ระดมสมองไว้เมื่อเช้า — แตะ <strong>“💬 ดูคำตอบ / เมนต์”</strong> ในข้อที่ตอบแล้วเพื่ออ่านและบันทึกข้อเสนอแนะเพิ่มเติม';
         } else if (isDga) {
           queueSubHint.innerHTML = 'รวมประเด็นที่กลุ่มที่ 1–5 ระดมสมองไว้เมื่อเช้า — แสดงในโหมดสังเกตการณ์ (ดูข้อมูลอย่างเดียว)';
         } else {
@@ -987,7 +1004,7 @@
         badgeEl.className = 'px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-extrabold shrink-0';
         badgeEl.textContent = '🛡️ คณะทำงาน (Admin)';
         guideEl.className = 'p-3.5 rounded-2xl bg-indigo-50/85 border border-indigo-200 text-xs sm:text-sm text-indigo-950 leading-relaxed';
-        guideEl.innerHTML = `<strong>สิทธิ์คณะทำงาน (Admin):</strong> สามารถเลือกตรวจสอบ เพิ่ม แก้ไข ลบคำตอบ Q&amp;A ได้ครบทั้ง <strong>5 หมวด</strong>, ดูภาพรวมทุกกลุ่ม และเลือกส่งออกข้อมูลเฉพาะกลุ่มหรือเฉพาะหมวดเป็นไฟล์ <strong>Excel (CSV) / Text (.txt) / PDF</strong>`;
+        guideEl.innerHTML = `<strong>สิทธิ์คณะทำงาน (Admin):</strong> สามารถเลือกตรวจสอบ เพิ่ม แก้ไข ลบ และปรับปรุงคำตอบ Q&amp;A ได้ครบทั้ง <strong>5 หมวด</strong> (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า), ดูภาพรวมทุกกลุ่ม และเลือกส่งออกข้อมูลเฉพาะกลุ่มหรือเฉพาะหมวดเป็นไฟล์ <strong>Excel (CSV) / Text (.txt) / PDF</strong>`;
       } else if (isDga) {
         badgeEl.className = 'px-3 py-1 rounded-full bg-slate-800 text-gold-400 text-xs font-extrabold shrink-0';
         badgeEl.textContent = '👁️ ผู้แทน DGA (ดูอย่างเดียว)';
@@ -997,15 +1014,15 @@
         badgeEl.className = 'px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0';
         badgeEl.textContent = userCtx.baseGroup ? `⭐ ผู้ทรงคุณวุฒิ / วิทยากร หมวด ${userCtx.baseGroup}` : '⭐ ผู้ทรงคุณวุฒิ / วิทยากร';
         guideEl.className = 'p-3.5 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs sm:text-sm text-amber-950 leading-relaxed';
-        guideEl.innerHTML = `<strong>⭐ สิทธิ์ผู้ทรงคุณวุฒิ / วิทยากร (ดูอย่างเดียว &amp; บันทึกข้อเสนอแนะ):</strong> ท่านสามารถเลือกดูคำถามช่วงเช้าและคำตอบ Q&amp;A ของกลุ่มต่างๆ ได้ครบทั้ง <strong>5 หมวด</strong> พร้อมกดปุ่ม <strong>“💬 เพิ่มข้อเสนอแนะ”</strong> ในแต่ละข้อเพื่อแสดงความคิดเห็นเพิ่มเติมโดยไม่ทับคำตอบเดิมของกลุ่มครับ`;
+        guideEl.innerHTML = `<strong>⭐ สิทธิ์ผู้ทรงคุณวุฒิ / วิทยากร (ดูอย่างเดียว &amp; บันทึกข้อเสนอแนะ):</strong> ท่านสามารถเลือกดูคำถามช่วงเช้าและคำตอบ Q&amp;A ของกลุ่มต่างๆ ได้ครบทั้ง <strong>5 หมวด</strong> พร้อมกดปุ่ม <strong>“💬 เพิ่มข้อเสนอแนะ”</strong> ในแต่ละข้อเพื่อให้กลุ่มนำไปปรับปรุงในเช้าวันที่ 2 ธ.ค. โดยไม่ทับคำตอบเดิมของกลุ่มครับ`;
       } else {
         badgeEl.className = 'px-3 py-1 rounded-full bg-maroon-700 text-white text-xs font-extrabold shrink-0';
         badgeEl.textContent = locked ? `👥 ผู้เข้าร่วม • กลุ่มที่ ${userCtx.baseGroup} (หมวด ${userCtx.baseGroup})` : '👥 ผู้เข้าร่วมสัมมนา';
         guideEl.className = 'p-3.5 rounded-2xl bg-rose-50/85 border border-rose-200 text-xs sm:text-sm text-maroon-950 leading-relaxed';
         if (locked) {
-          guideEl.innerHTML = `<strong>📘 กิจกรรมช่วงบ่าย (จัดทำคำตอบเฉพาะหมวดหลัก):</strong> ท่านประจำอยู่ <span class="px-2 py-0.5 rounded bg-navy-800 text-gold-400 font-bold text-xs">🔒 กลุ่มที่ ${userCtx.baseGroup}</span> รับผิดชอบจัดทำคำตอบ <strong>เฉพาะหมวดที่ ${cat.no} (${escapeHtml(cat.short)}) เพียงหมวดเดียว</strong> โดยระบบได้รวบรวมคำถามช่วงเช้าของ <strong>ทุกกลุ่ม (กลุ่ม 1–5)</strong> ที่ถามเข้ามาในหมวดที่ ${cat.no} มาให้เลือกดึงไปตอบแบบอัตโนมัติได้ทันทีครับ`;
+          guideEl.innerHTML = `<strong>📘 กิจกรรม 1 ธ.ค. (บ่าย) – 2 ธ.ค. (เช้า) : จัดทำ &amp; ปรับปรุงคำตอบเฉพาะหมวดหลัก</strong> — ท่านประจำอยู่ <span class="px-2 py-0.5 rounded bg-navy-800 text-gold-400 font-bold text-xs">🔒 กลุ่มที่ ${userCtx.baseGroup}</span> รับผิดชอบ <strong>เฉพาะหมวดที่ ${cat.no} (${escapeHtml(cat.short)})</strong> สามารถดึงคิวคำถามช่วงเช้ามาตอบ และกด <strong>✏️ แก้ไข</strong> รายการด้านล่างเพื่อปรับแก้ตามข้อเสนอแนะผู้ทรงคุณวุฒิให้สมบูรณ์ก่อนนำเสนอครับ`;
         } else {
-          guideEl.innerHTML = `<strong>📘 กิจกรรมช่วงบ่าย (จัดทำคำตอบเฉพาะหมวดหลัก):</strong> เลือกหมวดหลักของกลุ่มท่าน เพื่อนำคำถามช่วงเช้าของทุกกลุ่มในหมวดนั้นมาจัดทำคำตอบมาตรฐาน (Q&amp;A)`;
+          guideEl.innerHTML = `<strong>📘 กิจกรรม 1 ธ.ค. (บ่าย) – 2 ธ.ค. (เช้า) : จัดทำ &amp; ปรับปรุงคำตอบเฉพาะหมวดหลัก</strong> — เลือกหมวดหลักของกลุ่มท่าน เพื่อจัดทำและปรับปรุงคำตอบมาตรฐาน (Q&amp;A) ให้สมบูรณ์`;
         }
       }
 
@@ -1077,7 +1094,6 @@
       const revJump = document.getElementById('reviewer-jump-btn');
       if (!sec || !grid) return;
 
-      // ซ่อนแถบสลับหมวดสำหรับผู้เข้าร่วมที่ถูกล็อกกลุ่มแล้ว และซ่อนสำหรับ Admin (มีใน Admin Panel แล้ว)
       const showSwitcher = !isCategoryLockedToGroup() && userCtx.roleLevel !== 'admin';
       sec.classList.toggle('hidden', !showSwitcher);
       if (!showSwitcher) return;
@@ -1142,7 +1158,6 @@
         grpLock?.classList.add('hidden');
       }
 
-      // รันเลขใบงานข้อที่อัตโนมัติแยกตามหมวด (ถ้าไม่ได้กำลังแก้ไขและผู้ใช้ไม่ได้พิมพ์เลขเอง)
       if (!isEditing && sheetInp && (!sheetInp.dataset.manual || !sheetInp.value)) {
         const curCatNo = Number(catSel.value) || activeCategory;
         let maxNo = 0;
@@ -1243,7 +1258,6 @@
       }).join('');
     }
 
-    // เติมรายการ Dropdown ในข้อ 1 สำหรับดึงคำถามช่วงเช้าแบบออโต้
     function renderMorningPickerDropdown() {
       const picker = document.getElementById('qa-morning-picker');
       const pill = document.getElementById('qa-picker-pending-pill');
@@ -1369,6 +1383,36 @@
       box.classList.remove('hidden');
     }
 
+    // ==================== [อัปเกรดจุดที่ 1] กล่องแสดงข้อเสนอแนะบนฟอร์มแก้ไข ====================
+    function renderEditCommentsBanner(qa) {
+      const banner = document.getElementById('qa-edit-comments-banner');
+      const titleEl = document.getElementById('qa-edit-comments-title');
+      const listEl = document.getElementById('qa-edit-comments-list');
+      if (!banner || !listEl) return;
+
+      const comments = Array.isArray(qa?.expertComments) ? qa.expertComments : [];
+      if (comments.length === 0) {
+        banner.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      if (titleEl) {
+        titleEl.textContent = `💬 ข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร สำหรับปรับปรุงข้อ ${qa.qaId} (${comments.length} ความเห็น)`;
+      }
+      listEl.innerHTML = comments.map(c => `
+        <div class="p-2.5 rounded-xl bg-white/95 border border-amber-300/80 text-xs sm:text-sm space-y-0.5 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="font-extrabold text-teal-900">⭐ ${escapeHtml(c.author)} <span class="font-semibold text-teal-700 text-[11px]">(${escapeHtml(c.role || 'ผู้ทรงคุณวุฒิ')})</span></span>
+            <span class="font-mono text-[10.5px] text-slate-400">${escapeHtml(c.timestamp || '')}</span>
+          </div>
+          <p class="text-slate-800 leading-relaxed whitespace-pre-line break-words">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+      banner.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     // ==================== CRUD AFTERNOON Q&A ====================
     async function submitQAForm(e) {
       e.preventDefault();
@@ -1470,7 +1514,10 @@
 
       document.getElementById('qa-edit-badge').classList.remove('hidden');
       document.getElementById('qa-cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('qa-submit-label').textContent = 'บันทึกการแก้ไข Q&A';
+      document.getElementById('qa-submit-label').textContent = 'บันทึกการแก้ไข / ปรับปรุง Q&A';
+
+      // แสดงกล่องข้อเสนอแนะของผู้ทรงคุณวุฒิเหนือฟอร์มเพื่อให้ดูประกอบขณะแก้ไขทันที
+      renderEditCommentsBanner(qa);
 
       renderEverything();
       document.getElementById('qa-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1480,6 +1527,10 @@
       document.getElementById('qa-edit-id').value = '';
       document.getElementById('qa-ref-issue-id').value = '';
       document.getElementById('qa-ref-banner')?.classList.add('hidden');
+      document.getElementById('qa-edit-comments-banner')?.classList.add('hidden');
+      const editCmtList = document.getElementById('qa-edit-comments-list');
+      if (editCmtList) editCmtList.innerHTML = '';
+
       const picker = document.getElementById('qa-morning-picker');
       if (picker) picker.value = '';
       document.getElementById('qa-edit-badge')?.classList.add('hidden');
@@ -1561,7 +1612,7 @@
       }
     }
 
-    // ==================== SAVED Q&A LIST ====================
+    // ==================== SAVED Q&A LIST (+ [อัปเกรดจุดที่ 2] QUALITY FILTERS) ====================
     function setQaListScope(scope, shouldRender = true) {
       qaListScope = scope;
       ['cat', 'all'].forEach(k => {
@@ -1574,6 +1625,36 @@
       if (shouldRender) renderSavedQAList();
     }
 
+    function setQaQualityFilter(filterKey) {
+      qaQualityFilter = filterKey || 'all';
+      renderSavedQAList();
+    }
+
+    function renderQualityFilterBar(baseScopeList) {
+      const bar = document.getElementById('saved-qa-quality-filters');
+      if (!bar) return;
+
+      const cntAll = baseScopeList.length;
+      const cntComments = baseScopeList.filter(q => Array.isArray(q.expertComments) && q.expertComments.length > 0).length;
+      const cntNoLaw = baseScopeList.filter(q => !String(q.refLaw || '').trim()).length;
+      const cntNoMedia = baseScopeList.filter(q => !String(q.refMedia || '').trim()).length;
+      const cntNoReviewer = baseScopeList.filter(q => !String(q.reviewer || '').trim()).length;
+
+      const pills = [
+        { key: 'all', label: `ทั้งหมด (${cntAll})`, activeCls: 'bg-emerald-700 text-white border-emerald-700', idleCls: 'bg-white text-slate-700 border-slate-300 hover:border-emerald-500' },
+        { key: 'has_comments', label: `💬 มีข้อเสนอแนะให้ปรับ (${cntComments})`, activeCls: 'bg-amber-500 text-slate-950 border-amber-600', idleCls: cntComments > 0 ? 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100' : 'bg-white text-slate-400 border-slate-200' },
+        { key: 'missing_law', label: `⚖️ ยังไม่ใส่กฎหมาย (${cntNoLaw})`, activeCls: 'bg-maroon-700 text-white border-maroon-800', idleCls: cntNoLaw > 0 ? 'bg-rose-50 text-maroon-800 border-rose-300 hover:bg-rose-100' : 'bg-white text-slate-400 border-slate-200' },
+        { key: 'missing_media', label: `📊 ยังไม่ใส่สื่อ/PPT (${cntNoMedia})`, activeCls: 'bg-navy-700 text-white border-navy-800', idleCls: cntNoMedia > 0 ? 'bg-blue-50 text-navy-800 border-blue-200 hover:bg-blue-100' : 'bg-white text-slate-400 border-slate-200' },
+        { key: 'missing_reviewer', label: `⚠️ ยังไม่ระบุผู้ตรวจสอบ (${cntNoReviewer})`, activeCls: 'bg-slate-800 text-white border-slate-900', idleCls: cntNoReviewer > 0 ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200' : 'bg-white text-slate-400 border-slate-200' }
+      ];
+
+      bar.innerHTML = pills.map(p => `
+        <button type="button" onclick="setQaQualityFilter('${p.key}')" class="px-2.5 py-1 rounded-xl border font-bold text-[11px] transition ${qaQualityFilter === p.key ? p.activeCls + ' shadow-2xs' : p.idleCls}">
+          ${p.label}
+        </button>
+      `).join('');
+    }
+
     function renderSavedQAList() {
       const box = document.getElementById('saved-qa-list');
       const titleEl = document.getElementById('saved-qa-title');
@@ -1582,11 +1663,24 @@
       const cat = getCategory(activeCategory);
       const search = String(document.getElementById('saved-qa-search')?.value || '').trim().toLowerCase();
 
-      const list = afternoonQAs.filter(q => {
+      // 1. กรองตามขอบเขตหมวดก่อน เพื่อคำนวณตัวเลขบนปุ่มตัวกรองด่วน
+      const scopeList = afternoonQAs.filter(q => {
         if (qaListScope === 'cat' && Number(q.categoryNo) !== activeCategory) return false;
+        return true;
+      });
+      renderQualityFilterBar(scopeList);
+
+      // 2. กรองตามตัวกรองคุณภาพ + คำค้นหา
+      const list = scopeList.filter(q => {
+        const cmts = Array.isArray(q.expertComments) ? q.expertComments : [];
+        if (qaQualityFilter === 'has_comments' && cmts.length === 0) return false;
+        if (qaQualityFilter === 'missing_law' && String(q.refLaw || '').trim() !== '') return false;
+        if (qaQualityFilter === 'missing_media' && String(q.refMedia || '').trim() !== '') return false;
+        if (qaQualityFilter === 'missing_reviewer' && String(q.reviewer || '').trim() !== '') return false;
+
         if (search) {
-          const cmts = Array.isArray(q.expertComments) ? q.expertComments.map(c => `${c.author} ${c.text}`).join(' ') : '';
-          const hay = `${q.qaId} ${q.refIssueId} ${q.question} ${q.standardAnswer} ${q.refMedia} ${q.refLaw} ${q.caution} ${q.recorder} ${q.reviewer} ${cmts}`.toLowerCase();
+          const cmtTxt = cmts.map(c => `${c.author} ${c.text}`).join(' ');
+          const hay = `${q.qaId} ${q.refIssueId} ${q.question} ${q.standardAnswer} ${q.refMedia} ${q.refLaw} ${q.caution} ${q.recorder} ${q.reviewer} ${cmtTxt}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -1600,7 +1694,7 @@
       }
 
       if (list.length === 0) {
-        box.innerHTML = `<div class="py-10 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีคำตอบ Q&amp;A ที่บันทึกไว้ในเงื่อนไขนี้</div>`;
+        box.innerHTML = `<div class="py-10 text-center text-xs sm:text-sm text-slate-400">${qaQualityFilter !== 'all' ? '✓ ไม่มีรายการค้างในเงื่อนไขตัวกรองนี้แล้วครับ' : 'ยังไม่มีคำตอบ Q&A ที่บันทึกไว้ในเงื่อนไขนี้'}</div>`;
         return;
       }
 
@@ -1609,9 +1703,11 @@
         const editable = canModifyQA(q);
         const allowComment = canAddComment();
         const comments = Array.isArray(q.expertComments) ? q.expertComments : [];
+        const missingLaw = !String(q.refLaw || '').trim();
+        const missingReviewer = !String(q.reviewer || '').trim();
 
         return `
-          <article class="p-4 rounded-2xl border border-slate-200 bg-slate-50/75 hover:border-emerald-400 transition space-y-2.5" style="border-left: 5px solid ${cObj.color};">
+          <article class="p-4 rounded-2xl border ${comments.length > 0 ? 'border-amber-300 bg-amber-50/25' : 'border-slate-200 bg-slate-50/75'} hover:border-emerald-400 transition space-y-2.5" style="border-left: 5px solid ${cObj.color};">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 <span class="font-mono font-extrabold px-2 py-0.5 rounded-lg bg-maroon-700 text-white">${escapeHtml(q.qaId)}</span>
@@ -1620,6 +1716,8 @@
                 <span class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-800 font-bold">กลุ่ม ${q.groupNo}</span>
                 ${q.refIssueId ? `<span class="font-mono px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold">จาก ${escapeHtml(q.refIssueId)}</span>` : ''}
                 ${comments.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">💬 ข้อเสนอแนะ ${comments.length}</span>` : ''}
+                ${missingLaw ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-maroon-800 font-bold text-[10.5px]">⚖️ ยังไม่ใส่กฎหมาย</span>` : ''}
+                ${missingReviewer ? `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10.5px]">⚠️ รอชื่อผู้ตรวจสอบ</span>` : ''}
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -1632,8 +1730,9 @@
                   </button>
                 ` : ''}
                 ${editable ? `
-                  <button type="button" onclick="editQA('${escapeHtml(q.qaId)}')" title="แก้ไข Q&A" class="p-1.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-200 text-slate-700 transition">
+                  <button type="button" onclick="editQA('${escapeHtml(q.qaId)}')" title="แก้ไข / ปรับปรุง Q&A" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${comments.length > 0 ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold' : 'bg-white hover:bg-amber-100 border border-slate-200 text-slate-700 font-bold'} text-xs transition">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>${comments.length > 0 ? 'ปรับแก้ตามเมนต์' : 'แก้ไข'}</span>
                   </button>
                   <button type="button" onclick="openDeleteModal('${escapeHtml(q.qaId)}')" title="ลบ Q&A" class="p-1.5 rounded-lg bg-white hover:bg-rose-100 border border-slate-200 text-rose-600 transition">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -1889,7 +1988,7 @@
       ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
 
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      triggerDownload(csv, 'text/csv;charset=utf-8;', `คลังความรู้QA_ใบงานช่วงบ่าย_${cfg.fileTag}_${new Date().toISOString().slice(0, 10)}.csv`);
+      triggerDownload(csv, 'text/csv;charset=utf-8;', `คลังความรู้QA_ใบงานที่2_${cfg.fileTag}_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast(`ส่งออกไฟล์ Excel (CSV) — ${cfg.label} เรียบร้อยแล้ว`, 'success');
     }
 
@@ -1904,7 +2003,7 @@
         'ศูนย์บริหารงานจราจร สำนักงานตำรวจแห่งชาติ (ศจร.ตร.)',
         'คลังความรู้งานจราจร (รูปแบบถาม-ตอบ / Q&A) เพื่อระบบแชทบอท AI "คู่หูจราจร"',
         `ขอบเขตข้อมูล: ${cfg.label}`,
-        `สรุปผลใบงานที่ 2 ช่วงบ่าย — รวมทั้งสิ้น ${cfg.items.length} ข้อ`,
+        `สรุปผลใบงานที่ 2 (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า) — รวมทั้งสิ้น ${cfg.items.length} ข้อ`,
         '========================================================================',
         ''
       ];
