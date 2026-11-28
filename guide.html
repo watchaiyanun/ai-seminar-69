@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="guide-font-0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,10 +37,26 @@
     html {
       scroll-behavior: smooth;
     }
+    /* ระบบปรับขนาดตัวอักษรทั้งคู่มือ (ก- / ก+) เพื่อความสบายตา */
+    html.guide-font-0 { font-size: 16px; }
+    html.guide-font-1 { font-size: 17.5px; }
+    html.guide-font-2 { font-size: 19.5px; }
+
     html, body {
       font-family: 'Prompt', sans-serif;
       max-width: 100%;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* โหมดถนอมสายตา (Warm Sepia Reading Mode) */
+    body.theme-sepia {
+      background-color: #f6f0e4;
+      color: #2c241b;
+    }
+    body.theme-sepia .guide-card {
+      background-color: #fffcf5 !important;
+      border-color: #e4d8c3 !important;
     }
 
     .gold-line {
@@ -48,10 +64,10 @@
       background: linear-gradient(90deg, rgba(212,175,55,0.2) 0%, #F3D478 30%, #D4AF37 50%, #F3D478 70%, rgba(212,175,55,0.2) 100%);
     }
 
-    /* กรอบมือถือจำลอง (Realistic Phone Frame) */
+    /* กรอบมือถือจำลอง (Realistic Phone Frame — ล็อกฟอนต์ภายในเป็น px เพื่อไม่ให้ล้นกรอบเมื่อขยายฟอนต์หลัก) */
     .phone-frame {
       width: 100%;
-      max-width: 315px;
+      max-width: 320px;
       background: #0f172a;
       border-radius: 34px;
       padding: 10px;
@@ -121,14 +137,9 @@
       box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.65);
     }
 
-    /* QR Code SVG pattern จำลองสวยคมชัด */
-    .qr-svg-box {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* ไฮไลต์บทที่สำคัญตรงกับบทบาทที่เลือก */
+    .role-highlight-ring {
+      box-shadow: 0 0 0 2.5px #D4AF37, 0 16px 32px -12px rgba(15, 23, 42, 0.14);
     }
 
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -140,8 +151,12 @@
         size: A4 portrait;
         margin: 10mm;
       }
+      html {
+        font-size: 15px !important;
+      }
       body {
         background: #ffffff !important;
+        color: #0f172a !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -163,8 +178,10 @@
       .pin-float {
         animation: none !important;
       }
-      /* แสดงทั้งด้านหน้าและด้านหลังบัตรพร้อมกันเมื่อสั่งพิมพ์ */
-      #epass-demo-front, #epass-demo-back {
+      /* แสดงเนื้อหาครบทุกหน้าและทุกโหมดเมื่อสั่งพิมพ์ */
+      #epass-demo-front, #epass-demo-back,
+      #af-demo-pull, #af-demo-refine,
+      .role-collapsible-body {
         display: block !important;
       }
     }
@@ -172,7 +189,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- ==================== TOP BAR (ซ่อนตอนพิมพ์) ==================== -->
+  <!-- ==================== TOP BAR (ควบคุมขนาดฟอนต์ ก-/ก+, โหมดถนอมสายตา และพิมพ์ PDF) ==================== -->
   <nav class="no-print sticky top-0 z-40 bg-navy-900/95 backdrop-blur text-white border-b border-gold-500/50 shadow-md">
     <div class="max-w-5xl mx-auto px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -185,16 +202,34 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <a href="portal.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition">
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <!-- ลูกเล่นข้อ 2: ปุ่มปรับขนาดตัวอักษร ก- / ก+ -->
+        <div class="inline-flex items-center gap-0.5 bg-black/35 p-0.5 rounded-xl border border-white/20 text-[11px]" title="ปรับขนาดตัวอักษรเพื่ออ่านสบายตา">
+          <button type="button" id="btn-font-dec" onclick="stepGuideFont(-1)" aria-label="ลดขนาดตัวอักษร" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/25 text-white font-extrabold transition disabled:opacity-35">ก-</button>
+          <span id="guide-font-label" class="px-1.5 text-[10px] font-bold text-gold-300 min-w-[44px] text-center">ปกติ</span>
+          <button type="button" id="btn-font-inc" onclick="stepGuideFont(1)" aria-label="ขยายขนาดตัวอักษร" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/25 text-white font-extrabold transition disabled:opacity-35">ก+</button>
+        </div>
+
+        <!-- ปุ่มสลับโหมดถนอมสายตา (Sepia) -->
+        <button type="button" id="btn-sepia-toggle" onclick="toggleSepiaMode()" title="สลับโหมดพื้นหลังถนอมสายตา" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-amber-100 transition">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-gold-300"></i>
+          <span id="sepia-label" class="hidden sm:inline">ถนอมสายตา</span>
+        </button>
+
+        <a href="portal.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-gold-400"></i>
-          <span>หน้าบัตร E-Pass</span>
+          <span class="hidden sm:inline">บัตร E-Pass</span>
         </a>
-        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
+
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-          <span>พิมพ์ / เซฟ PDF</span>
+          <span>พิมพ์ / PDF</span>
         </button>
       </div>
+    </div>
+    <!-- แถบความคืบหน้าการอ่าน -->
+    <div class="w-full h-[2.5px] bg-white/10">
+      <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-gold-400 via-amber-300 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
     </div>
   </nav>
 
@@ -215,7 +250,7 @@
       </h1>
 
       <p class="text-xs sm:text-base text-blue-100/90 max-w-2xl mx-auto leading-relaxed">
-        ฉบับผู้เข้าร่วมสัมมนา พร้อมภาพหน้าจอจริงทุกขั้นตอน ตั้งแต่การสแกน QR เข้าบัตรประจำตัว การเช็กอิน การทำใบงานกลุ่มย่อย 5 หมวด (เช้า–บ่าย) ไปจนถึงการทำแบบประเมินผล
+        พร้อมภาพหน้าจอจริงทุกขั้นตอน ตั้งแต่การสแกนป้ายชื่อเปิดบัตร E-Pass การทำใบงานกลุ่มย่อย 5 หมวด (1 ธ.ค. เช้า–บ่าย) การปรับปรุงร่างคำตอบ Q&amp;A (2 ธ.ค. เช้า) ไปจนถึงแบบประเมินผลนิรนาม
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
@@ -228,48 +263,87 @@
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-6 space-y-8 flex-1">
+  <main class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-6 space-y-7 flex-1">
 
-    <!-- สารบัญลัด 6 ขั้นตอน (Quick Jump Map) -->
-    <section class="no-print bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+    <!-- ==================== ลูกเล่นข้อ 1: ตัวสลับคู่มือตามบทบาท (ROLE-BASED GUIDE FILTER) ==================== -->
+    <section class="no-print guide-card bg-white rounded-3xl p-4 sm:p-5 border-2 border-navy-700/20 shadow-sm space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
-          <i data-lucide="map" class="w-4 h-4 text-maroon-700"></i>
-          สารบัญลัด 6 ขั้นตอนการใช้งาน (แตะเพื่อข้ามไปยังหัวข้อ)
-        </h2>
-        <span class="text-[11px] text-slate-500">อ่านจบใน 3 นาที</span>
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-4 h-4 text-maroon-700"></i>
+            เลือกบทบาทของท่าน เพื่อแสดงคู่มือที่ตรงกับการใช้งานที่สุด
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">ระบบจะเน้นบทที่สำคัญสำหรับท่านโดยเฉพาะ (หากกดมาจากหน้าบัตร E-Pass ระบบจะเลือกบทบาทให้อัตโนมัติ)</p>
+        </div>
+        <button type="button" onclick="copyVenueWifi()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold transition">
+          <i data-lucide="wifi" class="w-3.5 h-3.5"></i> ก๊อปรหัส Wi-Fi โรงแรม
+        </button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-        <a href="#sec-1" class="p-2.5 rounded-2xl bg-blue-50 hover:bg-navy-700 hover:text-white border border-blue-200 text-navy-900 font-bold transition text-center">
-          <span class="block text-base">🪪</span>
-          <span class="block mt-1">1. สแกนป้ายชื่อ</span>
-        </a>
-        <a href="#sec-2" class="p-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-700 hover:text-white border border-indigo-200 text-indigo-900 font-bold transition text-center">
-          <span class="block text-base">💳</span>
-          <span class="block mt-1">2. บัตร E-Pass</span>
-        </a>
-        <a href="#sec-3" class="p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-500 hover:text-slate-950 border border-amber-200 text-amber-950 font-bold transition text-center">
-          <span class="block text-base">☀️</span>
-          <span class="block mt-1">3. ใบงานเช้า</span>
-        </a>
-        <a href="#sec-4" class="p-2.5 rounded-2xl bg-rose-50 hover:bg-maroon-700 hover:text-white border border-rose-200 text-maroon-900 font-bold transition text-center">
-          <span class="block text-base">📘</span>
-          <span class="block mt-1">4. ใบงานบ่าย</span>
-        </a>
-        <a href="#sec-5" class="p-2.5 rounded-2xl bg-teal-50 hover:bg-teal-700 hover:text-white border border-teal-200 text-teal-900 font-bold transition text-center">
-          <span class="block text-base">📚</span>
-          <span class="block mt-1">5. คลัง Q&amp;A</span>
-        </a>
-        <a href="#sec-6" class="p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-600 hover:text-white border border-emerald-200 text-emerald-900 font-bold transition text-center">
-          <span class="block text-base">⭐</span>
-          <span class="block mt-1">6. ประเมินผล</span>
-        </a>
+      <!-- ปุ่มเลือก 3 บทบาท -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" id="role-btn-participant" onclick="selectGuideRole('participant')" class="p-3 rounded-2xl border-2 text-left flex items-center gap-3 transition">
+          <span class="w-10 h-10 rounded-xl bg-navy-700 text-gold-400 flex items-center justify-center text-lg shrink-0">👥</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm leading-tight">ผู้เข้าร่วมสัมมนา</p>
+            <p class="text-[11px] opacity-80 truncate">เช็กอิน • ใบงานเช้า–บ่าย • ปรับแก้ Q&amp;A</p>
+          </div>
+        </button>
+
+        <button type="button" id="role-btn-reviewer" onclick="selectGuideRole('reviewer')" class="p-3 rounded-2xl border-2 text-left flex items-center gap-3 transition">
+          <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-lg shrink-0">⭐</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm leading-tight">ผู้ทรงคุณวุฒิ / วิทยากร</p>
+            <p class="text-[11px] opacity-80 truncate">คัดกรอง 5 หมวด • บันทึกข้อเสนอแนะ</p>
+          </div>
+        </button>
+
+        <button type="button" id="role-btn-dga" onclick="selectGuideRole('dga')" class="p-3 rounded-2xl border-2 text-left flex items-center gap-3 transition">
+          <span class="w-10 h-10 rounded-xl bg-teal-700 text-gold-400 flex items-center justify-center text-lg shrink-0">👁️</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm leading-tight">ผู้แทน สพร. (DGA)</p>
+            <p class="text-[11px] opacity-80 truncate">ติดตามคลัง Q&amp;A ครบ 5 หมวด (ดูอย่างเดียว)</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- กล่องสรุปเส้นทางเฉพาะบทบาทที่เลือก -->
+      <div id="role-summary-box" class="p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed"></div>
+
+      <!-- สารบัญลัด 6 ขั้นตอน -->
+      <div class="pt-1">
+        <p class="text-[11px] font-bold text-slate-500 mb-2">สารบัญลัด 6 ขั้นตอน (แตะเพื่อข้ามไปยังหัวข้อ):</p>
+        <div id="quick-jump-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+          <a href="#sec-1" id="jump-1" class="p-2.5 rounded-2xl bg-blue-50 hover:bg-navy-700 hover:text-white border border-blue-200 text-navy-900 font-bold transition text-center">
+            <span class="block text-base">🪪</span>
+            <span class="block mt-0.5">1. สแกนป้ายชื่อ</span>
+          </a>
+          <a href="#sec-2" id="jump-2" class="p-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-700 hover:text-white border border-indigo-200 text-indigo-900 font-bold transition text-center">
+            <span class="block text-base">💳</span>
+            <span class="block mt-0.5">2. บัตร E-Pass</span>
+          </a>
+          <a href="#sec-3" id="jump-3" class="p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-500 hover:text-slate-950 border border-amber-200 text-amber-950 font-bold transition text-center">
+            <span class="block text-base">☀️</span>
+            <span class="block mt-0.5">3. ใบงานเช้า</span>
+          </a>
+          <a href="#sec-4" id="jump-4" class="p-2.5 rounded-2xl bg-rose-50 hover:bg-maroon-700 hover:text-white border border-rose-200 text-maroon-900 font-bold transition text-center">
+            <span class="block text-base">📘</span>
+            <span class="block mt-0.5">4. Q&amp;A &amp; ปรับแก้</span>
+          </a>
+          <a href="#sec-5" id="jump-5" class="p-2.5 rounded-2xl bg-teal-50 hover:bg-teal-700 hover:text-white border border-teal-200 text-teal-900 font-bold transition text-center">
+            <span class="block text-base">📚</span>
+            <span class="block mt-0.5">5. คลัง Q&amp;A</span>
+          </a>
+          <a href="#sec-6" id="jump-6" class="p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-600 hover:text-white border border-emerald-200 text-emerald-900 font-bold transition text-center">
+            <span class="block text-base">⭐</span>
+            <span class="block mt-0.5">6. ประเมินผล</span>
+          </a>
+        </div>
       </div>
     </section>
 
     <!-- ภาพรวมเส้นทางกิจกรรม 3 วัน -->
-    <section class="print-break-avoid bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3.5">
+    <section class="print-break-avoid guide-card bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3.5">
       <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
         <span class="w-8 h-8 rounded-xl bg-navy-800 text-gold-400 flex items-center justify-center text-sm shrink-0">🗓️</span>
         ภาพรวมการใช้งานระบบตลอด 3 วันสัมมนา
@@ -291,17 +365,17 @@
           <h3 class="font-extrabold text-amber-950">สัมมนากลุ่มย่อย 5 กลุ่ม (ใบงานเช้า–บ่าย)</h3>
           <ul class="text-xs text-slate-700 space-y-1 leading-relaxed">
             <li>• <strong>เช้า (09.00–12.00):</strong> หมุนเวียนระดมสมองครบ <strong>5 หมวด</strong> ในหน้าใบงานเช้า</li>
-            <li>• <strong>บ่าย (13.30–16.30):</strong> ตอบคำถามมาตรฐาน (Q&amp;A) <strong>เฉพาะหมวดหลักของกลุ่มตนเอง</strong></li>
+            <li>• <strong>บ่าย (13.30–16.30):</strong> ดึงคำถามช่วงเช้ามาตอบ Q&amp;A <strong>เฉพาะหมวดหลักของกลุ่มตนเอง</strong></li>
             <li>• การแต่งกาย: <strong>ชุดสุภาพ</strong></li>
           </ul>
         </div>
 
         <div class="p-4 rounded-2xl bg-emerald-50/75 border border-emerald-200 space-y-1.5">
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold">วันที่ 3 • พุธ 2 ธ.ค. 69</span>
-          <h3 class="font-extrabold text-emerald-950">สรุปคลัง Q&amp;A • นำเสนอผล • ประเมินโครงการ</h3>
+          <h3 class="font-extrabold text-emerald-950">ปรับปรุงร่าง Q&amp;A • นำเสนอ • ประเมินผล</h3>
           <ul class="text-xs text-slate-700 space-y-1 leading-relaxed">
-            <li>• <strong>เช้า:</strong> ปรับปรุงร่างคำถาม–คำตอบ 5 ประเด็นให้สมบูรณ์</li>
-            <li>• <strong>บ่าย:</strong> นำเสนอผลงาน 5 หมวด และทำ<strong>แบบประเมิน 10 ข้อ</strong> (นิรนาม 100%)</li>
+            <li>• <strong>เช้า (09.00–12.00):</strong> ใช้ตัวกรองด่วนไล่ปรับปรุงร่างคำตอบ Q&amp;A ตามข้อเสนอแนะผู้ทรงคุณวุฒิให้สมบูรณ์</li>
+            <li>• <strong>บ่าย (13.30–16.00):</strong> นำเสนอผลงาน 5 หมวด และทำ<strong>แบบประเมิน 10 ข้อ</strong> (นิรนาม 100%)</li>
             <li>• การแต่งกาย: <strong>ชุดสุภาพ</strong></li>
           </ul>
         </div>
@@ -311,44 +385,46 @@
     <!-- ========================================================================= -->
     <!--  บทที่ 1: ป้ายคล้องคอ A6 และการเริ่มต้นใช้งาน                              -->
     <!-- ========================================================================= -->
-    <section id="sec-1" class="print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-      <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
-        <span class="w-10 h-10 rounded-2xl bg-navy-800 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">1</span>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-navy-700">STEP 1 • SMART BADGE &amp; CHECK-IN</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">เริ่มต้นใช้งานจาก “ป้ายคล้องคอ Smart QR”</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ป้ายคล้องคอที่ท่านได้รับมี QR Code ทั้ง 2 ด้าน ซึ่งทำหน้าที่แตกต่างกันดังภาพ</p>
+    <section id="sec-1" class="print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-navy-800 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-navy-700">STEP 1 • SMART BADGE &amp; CHECK-IN</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">เริ่มต้นใช้งานจาก “ป้ายคล้องคอ Smart QR”</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ป้ายคล้องคอที่ท่านได้รับมี QR Code ทั้ง 2 ด้าน ซึ่งทำหน้าที่แตกต่างกันดังภาพ</p>
+          </div>
         </div>
+        <span id="role-tag-1" class="px-2.5 py-1 rounded-full bg-blue-100 text-navy-800 text-[11px] font-extrabold shrink-0">สำคัญสำหรับทุกท่าน</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <!-- ภาพจำลองป้ายชื่อ 2 ด้านจริง (เหมือน badges.html) -->
+        <!-- ภาพจำลองป้ายชื่อ 2 ด้านจริง -->
         <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- ด้านหน้าป้าย -->
           <div class="relative rounded-2xl border-2 border-slate-300 bg-white overflow-hidden shadow-md flex flex-col">
             <span class="pin-badge pin-float top-2 left-2">1</span>
             <div class="bg-navy-700 text-white px-3 py-2 text-center">
-              <p class="text-[9.5px] opacity-90">โครงการสัมมนาจัดทำคลังความรู้งานจราจร</p>
-              <p class="text-sm font-extrabold">แชทบอท AI คู่หูจราจร</p>
-              <p class="text-[9.5px] opacity-85">30 พ.ย. – 2 ธ.ค. 2569</p>
+              <p class="text-[10px] opacity-90">โครงการสัมมนาจัดทำคลังความรู้งานจราจร</p>
+              <p class="text-[14px] font-extrabold">แชทบอท AI คู่หูจราจร</p>
+              <p class="text-[10px] opacity-85">30 พ.ย. – 2 ธ.ค. 2569</p>
             </div>
             <div class="gold-line" style="height:2px;"></div>
             <div class="p-3.5 text-center space-y-2 flex-1 flex flex-col justify-between">
               <div class="space-y-1">
                 <span class="inline-block px-3 py-0.5 rounded-full bg-blue-100 text-navy-800 text-[10px] font-bold">บช.น.</span>
-                <p class="text-base font-extrabold text-slate-900 leading-tight">พ.ต.อ.สมชาย ใจดี</p>
-                <p class="text-[10.5px] text-slate-500">รอง ผบก.น.5 • บช.น. (บก.น.5)</p>
+                <p class="text-[15px] font-extrabold text-slate-900 leading-tight">พ.ต.อ.สมชาย ใจดี</p>
+                <p class="text-[11px] text-slate-500">รอง ผบก.น.5 • บช.น. (บก.น.5)</p>
               </div>
               <div class="relative inline-flex flex-col items-center mx-auto">
                 <span class="pin-badge pin-float -top-2 -right-3">2</span>
                 <div class="p-2 rounded-xl border-2 border-navy-700/70 bg-white shadow-xs">
-                  <!-- QR SVG -->
                   <svg class="w-16 h-16 text-slate-900" viewBox="0 0 36 36" fill="currentColor">
                     <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h2v4h-2V4zm4 2h2v2h-2V6zm-4 6h4v2h-4v-2zm6 2h2v4h-2v-4zm-8 2h2v4h-2v-4zm4 2h4v2h-4v-2zm-14 0h4v2H4v-2zm6 2h2v2h-2v-2zm14 0h4v2h-4v-2zm6-4h4v2h-4v-2zm-2 6h2v4h-2v-4zm4 2h2v4h-2v-4zm-10 2h4v2h-4v-2zm-6 2h2v4h-2v-4zm4 2h4v2h-4v-2zm6 2h4v4h-4v-4zm-10 4h4v2h-4v-2zm14-2h4v4h-4v-4z"/>
                   </svg>
                 </div>
-                <p class="font-mono text-xs font-extrabold text-slate-900 mt-1">KM69-01</p>
-                <p class="text-[9px] text-slate-500">สแกนเช็กอิน • เอกสาร • ห้องพัก • ประเมินผล</p>
+                <p class="font-mono text-[12px] font-extrabold text-slate-900 mt-1">KM69-01</p>
+                <p class="text-[9.5px] text-slate-500">สแกนเช็กอิน • เอกสาร • ห้องพัก • ประเมินผล</p>
               </div>
             </div>
             <div class="bg-navy-700 text-white py-1 text-center text-[10.5px] font-bold">ผู้เข้าร่วมสัมมนา (ด้านหน้าป้าย)</div>
@@ -363,8 +439,8 @@
             <div class="gold-line" style="height:2px;"></div>
             <div class="p-3.5 text-center space-y-2 flex-1 flex flex-col justify-between bg-slate-50/70">
               <div>
-                <p class="text-base font-extrabold text-navy-800">👮‍♂️ คู่หูจราจร AI</p>
-                <p class="text-[10px] text-slate-600 leading-snug mt-0.5">สอบถามข้อมูลและแนวทางปฏิบัติงานจราจรผ่านแชทบอท AI</p>
+                <p class="text-[15px] font-extrabold text-navy-800">👮‍♂️ คู่หูจราจร AI</p>
+                <p class="text-[10.5px] text-slate-600 leading-snug mt-0.5">สอบถามข้อมูลและแนวทางปฏิบัติงานจราจรผ่านแชทบอท AI</p>
               </div>
               <div class="inline-flex flex-col items-center mx-auto">
                 <div class="p-2 rounded-xl border-2 border-maroon-700/70 bg-white shadow-xs">
@@ -372,10 +448,10 @@
                     <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm12-20h4v2h-4V8zm-2 4h2v4h-2v-4zm6 0h2v4h-2v-4zm-4 6h6v2h-6v-2zm-12 0h4v4H4v-4zm6 2h2v2h-2v-2zm16-2h4v4h-4v-4zm-8 4h4v2h-4v-2zm-4 4h2v4h-2v-4zm8 0h2v4h-2v-4zm4 2h4v2h-4v-2zm-8 4h4v2h-4v-2zm8 2h4v2h-4v-2z"/>
                   </svg>
                 </div>
-                <p class="text-[10.5px] font-bold text-maroon-700 mt-1.5">สแกนใช้งานแชทบอท AI</p>
-                <p class="font-mono text-[10px] font-bold text-slate-700">pinai-fine.police.go.th</p>
+                <p class="text-[11px] font-bold text-maroon-700 mt-1.5">สแกนใช้งานแชทบอท AI</p>
+                <p class="font-mono text-[10.5px] font-bold text-slate-700">pinai-fine.police.go.th</p>
               </div>
-              <p class="text-[9px] text-slate-500">30 พ.ย. – 2 ธ.ค. 2569 • ไพน์เฮิร์สท</p>
+              <p class="text-[9.5px] text-slate-500">30 พ.ย. – 2 ธ.ค. 2569 • ไพน์เฮิร์สท</p>
             </div>
             <div class="bg-maroon-700 text-white py-1 text-center text-[10.5px] font-bold">ด้านหลังป้าย (แชทบอท AI)</div>
           </div>
@@ -413,14 +489,14 @@
     <!-- ========================================================================= -->
     <!--  บทที่ 2: บัตรประจำตัวอิเล็กทรอนิกส์ (Digital E-Pass — portal.html)        -->
     <!-- ========================================================================= -->
-    <section id="sec-2" class="print-page-break print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+    <section id="sec-2" class="print-page-break print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div class="flex items-start gap-3">
           <span class="w-10 h-10 rounded-2xl bg-indigo-700 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">2</span>
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">STEP 2 • DIGITAL E-PASS (PORTAL)</span>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">การใช้งานหน้า “บัตรประจำตัวอิเล็กทรอนิกส์ (E-Pass)”</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ศูนย์รวมทุกอย่างของท่านในหน้าเดียว ทั้งเช็กอิน ห้องพัก กลุ่มสัมมนา เอกสาร และการขอแก้ไขข้อมูล</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ศูนย์รวมทุกอย่างของท่านในหน้าเดียว ทั้งเช็กอิน ห้องพัก กลุ่มสัมมนา เอกสาร ปุ่มลัด Wi-Fi และขยายตัวอักษร</p>
           </div>
         </div>
 
@@ -432,19 +508,24 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- มือถือจำลองแสดงหน้าบัตร E-Pass จริง -->
+        <!-- มือถือจำลองแสดงหน้าบัตร E-Pass จริง (เวอร์ชันอัปเดตปุ่ม ก-/ก+ และแถบปุ่มลัด) -->
         <div class="lg:col-span-5 space-y-3">
           <div class="phone-frame">
             <div class="phone-notch"></div>
             <div class="phone-screen">
-              <!-- Header มือถือจำลอง -->
-              <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-maroon-800 text-white pt-7 pb-10 px-3 text-center">
+              <!-- Header มือถือจำลองพร้อมปุ่ม คู่มือ + ก-/ก+ -->
+              <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-maroon-800 text-white pt-7 pb-10 px-3 text-center space-y-1.5">
+                <div class="relative flex items-center justify-between text-[8px]">
+                  <span class="pin-badge pin-float -top-1 right-16">0</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold">📖 คู่มือใช้งาน</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-black/35 border border-white/20 text-gold-300 font-bold">ก- | ปกติ | ก+</span>
+                </div>
                 <p class="text-[8.5px] text-gold-300 font-bold">30 พ.ย. – 2 ธ.ค. 2569 • ไพน์เฮิร์สท</p>
-                <p class="text-xs font-extrabold leading-tight mt-0.5">โครงการสัมมนาจัดทำคลังความรู้งานจราจร</p>
+                <p class="text-[11px] font-extrabold leading-tight">โครงการสัมมนาจัดทำคลังความรู้งานจราจร</p>
               </div>
 
               <!-- Body มือถือจำลอง -->
-              <div class="px-2.5 pb-3 -mt-7 space-y-2.5">
+              <div class="px-2.5 pb-3 -mt-7 space-y-2">
                 <!-- ด้านหน้าบัตร E-Pass -->
                 <div id="epass-demo-front" onclick="toggleDemoEpass('back')" class="cursor-pointer demo-epass-front rounded-2xl p-3 text-white relative space-y-2">
                   <div class="flex items-center justify-between text-[8.5px]">
@@ -453,7 +534,6 @@
                   </div>
 
                   <div class="flex items-center justify-between gap-2">
-                    <!-- มาสคอตแตะทักทาย -->
                     <div class="relative shrink-0">
                       <span class="pin-badge pin-float -top-2 -left-2">1</span>
                       <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center border-2 border-gold-400 shadow">
@@ -465,27 +545,25 @@
                     <div class="text-right flex-1 min-w-0 space-y-1">
                       <div class="flex items-center justify-end gap-1">
                         <span class="px-1.5 py-0.2 rounded-full bg-white/15 text-[8px]">บช.น.</span>
-                        <span class="font-mono text-xs font-extrabold text-gold-300">KM69-01</span>
+                        <span class="font-mono text-[11px] font-extrabold text-gold-300">KM69-01</span>
                       </div>
                       <span class="inline-block px-1.5 py-0.2 rounded-full bg-emerald-500/30 border border-emerald-400 text-[7.5px] font-bold text-emerald-200">● VERIFIED • CHECKED-IN</span>
-                      <!-- Live HUD -->
                       <div class="relative bg-black/35 border border-gold-400/50 rounded-lg px-2 py-1 text-left">
                         <span class="pin-badge pin-float -top-2 -right-2">2</span>
                         <div class="flex justify-between text-[7.5px] text-gold-300 font-bold">
                           <span>● กำลังดำเนินการ</span>
                           <span class="bg-white/15 px-1 rounded text-white">👔 ชุดสุภาพ</span>
                         </div>
-                        <p class="text-[8px] text-white truncate mt-0.5">ใบงานเช้า: ระดมสมองครบ 5 หมวด</p>
+                        <p class="text-[8px] text-white truncate mt-0.5">ปรับปรุงร่าง Q&amp;A 5 ประเด็น</p>
                       </div>
                     </div>
                   </div>
 
                   <div class="pt-1.5 border-t border-white/15 space-y-1.5">
                     <div>
-                      <p class="text-xs font-extrabold leading-tight">พ.ต.อ.สมชาย ใจดี</p>
+                      <p class="text-[12px] font-extrabold leading-tight">พ.ต.อ.สมชาย ใจดี</p>
                       <p class="text-[9px] text-blue-100/80">รอง ผบก.น.5</p>
                     </div>
-                    <!-- ตราประทับ 3 วัน -->
                     <div class="relative grid grid-cols-3 gap-1 text-center text-[7.5px]">
                       <span class="pin-badge pin-float -bottom-2 -right-1">3</span>
                       <div class="rounded-md py-0.5 bg-emerald-500/25 border border-emerald-400 text-white font-bold">
@@ -537,7 +615,7 @@
                       <span>รอบ 1/5</span>
                     </div>
                     <p class="text-white font-bold">ด้านกฎหมายจราจรและกฎหมายที่เกี่ยวข้อง</p>
-                    <p class="text-emerald-200 font-mono text-[7.5px]">เช้า: [ร1:ต1]→ร2:ต2→ร3:ต3→ร4:ต4→ร5:ต5 | บ่าย: หมวด 1</p>
+                    <p class="text-emerald-200 font-mono text-[7.5px]">เช้า: [ร1:ต1]→ร2:ต2... | บ่าย/เช้า 2 ธ.ค.: หมวด 1</p>
                   </div>
                 </div>
 
@@ -548,24 +626,21 @@
                   <div class="py-1.5 px-2 rounded-xl bg-navy-700 text-white text-center">✏️ ขอแก้ไข / แจ้งผู้แทน</div>
                 </div>
 
+                <!-- แถบปุ่มลัด 1 คลิกใหม่ -->
+                <div class="grid grid-cols-3 gap-1 text-[8px] font-bold text-center">
+                  <div class="py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950">📖 คู่มือใช้งาน</div>
+                  <div class="py-1 rounded-lg bg-white border border-slate-200 text-indigo-800">📶 ก๊อป Wi-Fi</div>
+                  <div class="py-1 rounded-lg bg-white border border-slate-200 text-emerald-800">📍 แผนที่โรงแรม</div>
+                </div>
+
                 <!-- แถบภารกิจด่วนใต้บัตร -->
                 <div class="relative bg-white rounded-xl p-2 border border-slate-200 space-y-1.5">
                   <span class="pin-badge pin-float -bottom-2 right-1">7</span>
-                  <p class="text-[8.5px] font-extrabold text-navy-800">☀️ เช้า 1 ธ.ค. : ระดมสมองครบ 5 หมวด • กลุ่มที่ 1</p>
-                  <div class="grid grid-cols-2 gap-1.5 text-[9px] font-extrabold text-center">
-                    <div class="py-1.5 rounded-lg bg-amber-400 text-slate-950">☀️ ใบงานเช้า (5 หมวด)</div>
-                    <div class="py-1.5 rounded-lg bg-maroon-700 text-white">📘 ใบงานบ่าย (หมวด 1)</div>
+                  <p class="text-[8.5px] font-extrabold text-navy-800">📝 เช้า 2 ธ.ค. : ปรับปรุงร่าง Q&amp;A หมวดที่ 1</p>
+                  <div class="grid grid-cols-2 gap-1.5 text-[8.5px] font-extrabold text-center">
+                    <div class="py-1.5 rounded-lg bg-maroon-700 text-white">✏️ ปรับปรุง Q&amp;A (หมวด 1)</div>
+                    <div class="py-1.5 rounded-lg bg-teal-700 text-white">📚 ดูคลัง Q&amp;A 5 หมวด</div>
                   </div>
-                </div>
-
-                <!-- กล่องแจ้งเตือนเอกสารขาด -->
-                <div class="p-2 rounded-xl bg-rose-50 border border-rose-300 text-[8.5px] space-y-1">
-                  <p class="font-extrabold text-rose-800">🔔 แจ้งเตือน: ข้อมูลหรือเอกสารยังไม่ครบ</p>
-                  <div class="flex flex-wrap gap-1">
-                    <span class="px-1.5 py-0.2 rounded bg-white border border-amber-300 text-amber-900 font-bold">• หนังสือส่งตัว</span>
-                    <span class="px-1.5 py-0.2 rounded bg-white border border-amber-300 text-amber-900 font-bold">• เบอร์โทร</span>
-                  </div>
-                  <div class="py-1 rounded-lg bg-rose-600 text-white text-center font-bold">📤 กรอกข้อมูล / แนบเอกสารที่ขาดทันที</div>
                 </div>
               </div>
             </div>
@@ -573,8 +648,16 @@
           <p class="no-print text-center text-[11px] text-indigo-700 font-semibold">💡 ลองแตะที่ตัวบัตรจำลองด้านบนเพื่อพลิกดูด้านหน้า–ด้านหลังได้เลยครับ</p>
         </div>
 
-        <!-- คำอธิบายจุดสำคัญทั้ง 7 จุด -->
+        <!-- คำอธิบายจุดสำคัญทั้ง 8 จุด -->
         <div class="lg:col-span-7 space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-2xl bg-amber-50/90 border border-amber-300 flex items-start gap-2.5">
+            <span class="pin-badge mt-0.5">0</span>
+            <div>
+              <p class="font-extrabold text-amber-950">ปุ่มปรับขนาดตัวอักษร (ก- / ก+) &amp; ปุ่มลัดหน้างาน 1 คลิก</p>
+              <p class="text-xs text-slate-700 mt-0.5">แตะ <strong>ก+</strong> มุมขวาบนเพื่อขยายตัวอักษรทั้งหน้าบัตรให้อ่านสบายตา และใช้แถบปุ่มลัดใต้บัตรเพื่อเปิด <strong>คู่มือใช้งาน</strong>, <strong>คัดลอกรหัส Wi-Fi โรงแรม</strong> หรือเปิด <strong>แผนที่ Google Maps</strong> ได้ทันที</p>
+            </div>
+          </div>
+
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
             <span class="pin-badge mt-0.5">1</span>
             <div>
@@ -611,7 +694,7 @@
             <span class="pin-badge mt-0.5">5</span>
             <div>
               <p class="font-extrabold text-slate-900">ตรวจสอบกลุ่มสัมมนา 5 กลุ่มและเส้นทางหมุนเวียน</p>
-              <p class="text-xs text-slate-600 mt-0.5">แสดงกลุ่มประจำตัวของท่าน โต๊ะฐานในรอบปัจจุบัน ชื่อผู้เชี่ยวชาญประจำโต๊ะ และหมวดที่รับผิดชอบในช่วงบ่าย</p>
+              <p class="text-xs text-slate-600 mt-0.5">แสดงกลุ่มประจำตัวของท่าน โต๊ะฐานในรอบปัจจุบัน ชื่อผู้เชี่ยวชาญประจำโต๊ะ และหมวดที่รับผิดชอบจัดทำ Q&amp;A</p>
             </div>
           </div>
 
@@ -619,15 +702,15 @@
             <span class="pin-badge mt-0.5">6</span>
             <div>
               <p class="font-extrabold text-navy-900">ขอแก้ไขข้อมูล / แจ้งส่งผู้แทน / แนบหนังสือส่งตัว</p>
-              <p class="text-xs text-slate-700 mt-0.5">กดปุ่ม <strong>“ขอแก้ไข / แจ้งผู้แทน”</strong> (หรือปุ่มสีแดงในกล่องแจ้งเตือนเอกสารขาด) เพื่อแจ้งเปลี่ยนที่พัก ระบุผู้พักร่วม ใส่เบอร์โทร/ทะเบียนรถ แจ้งชื่อผู้แทน หรืออัปโหลดไฟล์หนังสือส่งตัว (PDF/รูปภาพ ไม่เกิน 5MB) ส่งให้เจ้าหน้าที่อนุมัติ</p>
+              <p class="text-xs text-slate-700 mt-0.5">กดปุ่ม <strong>“ขอแก้ไข / แจ้งผู้แทน”</strong> เพื่อแจ้งเปลี่ยนที่พัก ระบุผู้พักร่วม ใส่เบอร์โทร/ทะเบียนรถ แจ้งชื่อผู้แทน หรืออัปโหลดไฟล์หนังสือส่งตัว (PDF/รูปภาพ ไม่เกิน 5MB) ส่งให้เจ้าหน้าที่อนุมัติ</p>
             </div>
           </div>
 
-          <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-300 flex items-start gap-2.5">
+          <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-start gap-2.5">
             <span class="pin-badge mt-0.5">7</span>
             <div>
-              <p class="font-extrabold text-amber-950">ปุ่มลัดเข้า “ใบงานเช้า / ใบงานบ่าย” และคลังเอกสาร</p>
-              <p class="text-xs text-slate-700 mt-0.5">กดเข้าทำใบงานได้จากใต้บัตรโดยตรง ระบบจะส่ง <strong>รหัส ชื่อ และเลขกลุ่มของท่านติดไปด้วยอัตโนมัติ</strong> (ไม่ต้องกรอกใหม่) และเลื่อนลงด้านล่างจะมีปุ่มเข้ากลุ่ม LINE, โฟลเดอร์เอกสาร Google Drive ทั้ง 4 โฟลเดอร์ และกำหนดการ 3 วัน</p>
+              <p class="font-extrabold text-emerald-950">ปุ่มภารกิจด่วนอัจฉริยะ (ปรับเปลี่ยนตามบทบาทและวันจริง)</p>
+              <p class="text-xs text-slate-700 mt-0.5">ระบบจะสลับปุ่มลัดใต้บัตรให้อัตโนมัติตามบทบาทและช่วงเวลา (เช่น เช้า 1 ธ.ค. → ใบงานเช้า, บ่าย 1 ธ.ค. – เช้า 2 ธ.ค. → จัดทำ/ปรับปรุง Q&amp;A, บ่าย 2 ธ.ค. → คลังนำเสนอ &amp; แบบประเมินผล) พร้อมแนบชื่อและเลขกลุ่มติดไปทันที</p>
             </div>
           </div>
         </div>
@@ -637,32 +720,35 @@
     <!-- ========================================================================= -->
     <!--  บทที่ 3: ใบงานที่ 1 ช่วงเช้า (morning.html — ระดมสมองครบ 5 หมวด)           -->
     <!-- ========================================================================= -->
-    <section id="sec-3" class="print-page-break print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-      <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
-        <span class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">3</span>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">STEP 3 • MORNING WORKSHOP (1 ธ.ค. 09.00–12.00 น.)</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ใบงานที่ 1 ช่วงเช้า : ระดมสมองครบทั้ง 5 หมวด (World Café)</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ทุกกลุ่มจะเดินหมุนเวียนไปร่วมระดมสมองปัญหาและข้อขัดข้องจนครบทั้ง 5 โต๊ะ/หมวด (รอบละ 30 นาที)</p>
+    <section id="sec-3" class="print-page-break print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">STEP 3 • MORNING WORKSHOP (1 ธ.ค. 09.00–12.00 น.)</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ใบงานที่ 1 ช่วงเช้า : ระดมสมองครบทั้ง 5 หมวด (World Café)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ทุกกลุ่มจะเดินหมุนเวียนไปร่วมระดมสมองปัญหาและข้อขัดข้องจนครบทั้ง 5 โต๊ะ/หมวด (รอบละ 30 นาที)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="role-tag-3" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold">หลักสำหรับผู้เข้าร่วม</span>
+          <button type="button" id="toggle-sec-3" onclick="toggleSectionBody('sec-3-body', 'toggle-sec-3')" class="no-print hidden px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">แสดงรายละเอียด ▾</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="sec-3-body" class="role-collapsible-body grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- มือถือจำลองหน้า morning.html -->
         <div class="lg:col-span-5">
           <div class="phone-frame">
             <div class="phone-notch"></div>
             <div class="phone-screen">
-              <!-- Header -->
               <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-maroon-800 text-white pt-7 pb-2.5 px-3">
                 <p class="text-[8px] text-gold-400 font-bold">วันที่ 2 (1 ธ.ค. 2569)</p>
                 <p class="text-[11px] font-extrabold leading-tight">☀️ ใบงานที่ 1 ช่วงเช้า : ระดมสมองครบ 5 หมวด</p>
               </div>
               <div class="gold-line" style="height:2px;"></div>
 
-              <!-- Body -->
               <div class="p-2.5 space-y-2.5 text-[9px]">
-                <!-- Progress 5 หมวด -->
                 <div class="bg-white rounded-2xl p-2.5 border border-slate-200 space-y-1.5">
                   <div class="flex justify-between items-center font-bold">
                     <span class="text-navy-900">ความคืบหน้ากลุ่มที่ 1:</span>
@@ -677,11 +763,9 @@
                   </div>
                 </div>
 
-                <!-- ฟอร์มบันทึก -->
                 <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                   <div class="bg-navy-800 text-white px-2.5 py-1.5 font-extrabold text-[9.5px]">บันทึกประเด็นปัญหา / ข้อขัดข้อง</div>
                   <div class="p-2.5 space-y-2">
-                    <!-- 1. เลือกหมวด -->
                     <div class="relative space-y-1">
                       <span class="pin-badge pin-float -top-1 -right-1">1</span>
                       <p class="font-extrabold text-navy-900">1. เลือกหมวดหมู่ / โต๊ะฐาน</p>
@@ -697,21 +781,18 @@
                       </div>
                     </div>
 
-                    <!-- 2. ล็อกกลุ่ม -->
                     <div class="relative p-2 rounded-xl bg-maroon-700 text-white flex items-center justify-between">
                       <span class="pin-badge pin-float -top-2 -right-1">2</span>
                       <span class="font-extrabold">กลุ่มที่ 1 (กลุ่มประจำตัวของท่าน)</span>
                       <span class="px-1.5 py-0.5 rounded-full bg-gold-500 text-slate-950 font-extrabold text-[7.5px]">🔒 ล็อกกลุ่ม</span>
                     </div>
 
-                    <!-- กล่องดูของเพื่อนกันซ้ำ -->
                     <div class="relative p-2 rounded-xl bg-emerald-50 border border-emerald-200 space-y-0.5">
                       <span class="pin-badge pin-float -top-2 -right-1">3</span>
                       <p class="font-extrabold text-emerald-900">✓ เพื่อนในกลุ่มส่งแล้ว (ดูกันถามซ้ำ)</p>
                       <p class="text-[8px] text-slate-700 bg-white px-1.5 py-1 rounded border border-emerald-200 truncate"><strong>ISS-012:</strong> การตั้งจุดตรวจแอลกอฮอล์ต้องมีป้าย...</p>
                     </div>
 
-                    <!-- ช่องพิมพ์ประเด็น -->
                     <div class="space-y-1">
                       <p class="font-extrabold text-navy-900">4. ประเด็นปัญหา / คำถามที่พบบ่อย *</p>
                       <div class="p-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[8.5px]">
@@ -719,7 +800,6 @@
                       </div>
                     </div>
 
-                    <!-- ระดับความเร่งด่วน -->
                     <div class="relative space-y-1">
                       <span class="pin-badge pin-float -top-1 -right-1">4</span>
                       <p class="font-extrabold text-navy-900">5. ระดับความเร่งด่วน *</p>
@@ -774,7 +854,6 @@
             </div>
           </div>
 
-          <!-- กล่องสรุป 5 หมวด -->
           <div class="p-3.5 rounded-2xl bg-navy-900 text-white space-y-1.5 text-xs">
             <p class="font-extrabold text-gold-400">📌 5 หมวดหมู่หลักที่ต้องระดมสมองให้ครบในช่วงเช้า:</p>
             <ol class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11.5px] text-blue-100">
@@ -790,32 +869,43 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!--  บทที่ 4: ใบงานที่ 2 ช่วงบ่าย (afternoon.html — จัดทำคำตอบ Q&A)             -->
+    <!--  บทที่ 4: ใบงานที่ 2 จัดทำ & ปรับปรุง Q&A (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า)        -->
     <!-- ========================================================================= -->
-    <section id="sec-4" class="print-page-break print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-      <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
-        <span class="w-10 h-10 rounded-2xl bg-maroon-700 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">4</span>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-maroon-700">STEP 4 • AFTERNOON Q&amp;A (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า)</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ใบงานที่ 2 ช่วงบ่าย : จัดทำคำตอบมาตรฐาน (Q&amp;A) เฉพาะหมวดหลัก</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">แต่ละกลุ่มประจำฐานของตนเอง (กลุ่มที่ 1 ตอบหมวด 1, กลุ่มที่ 2 ตอบหมวด 2 ... กลุ่มที่ 5 ตอบหมวด 5)</p>
+    <section id="sec-4" class="print-page-break print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-maroon-700 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-maroon-700">STEP 4 • Q&amp;A DRAFT &amp; REFINEMENT (1 ธ.ค. บ่าย – 2 ธ.ค. เช้า)</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ใบงานที่ 2 : จัดทำ &amp; ปรับปรุงคำตอบ Q&amp;A เฉพาะหมวดหลัก</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">แต่ละกลุ่มประจำฐานเดิม (กลุ่ม 1 ตอบหมวด 1 ... กลุ่ม 5 ตอบหมวด 5) ใช้ต่อเนื่องถึงเช้าวันที่ 2 ธ.ค. เพื่อปรับปรุงร่างให้สมบูรณ์</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <!-- สลับดูภาพจำลอง 2 ช่วงเวลา (บ่าย 1 ธ.ค. vs เช้า 2 ธ.ค.) -->
+          <div class="no-print flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button type="button" id="af-tab-pull" onclick="switchAfDemo('pull')" class="px-2.5 py-1.5 rounded-lg font-extrabold bg-maroon-700 text-white transition">📘 บ่าย 1 ธ.ค.</button>
+            <button type="button" id="af-tab-refine" onclick="switchAfDemo('refine')" class="px-2.5 py-1.5 rounded-lg font-semibold text-slate-600 transition">✏️ เช้า 2 ธ.ค. (ปรับแก้)</button>
+          </div>
+          <button type="button" id="toggle-sec-4" onclick="toggleSectionBody('sec-4-body', 'toggle-sec-4')" class="no-print hidden px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">แสดงรายละเอียด ▾</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- มือถือจำลองหน้า afternoon.html -->
-        <div class="lg:col-span-5">
+      <div id="sec-4-body" class="role-collapsible-body grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- มือถือจำลองหน้า afternoon.html (รองรับ 2 โหมด: บ่าย 1 ธ.ค. และ เช้า 2 ธ.ค.) -->
+        <div class="lg:col-span-5 space-y-2.5">
           <div class="phone-frame">
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <div class="bg-gradient-to-r from-maroon-800 via-navy-800 to-navy-900 text-white pt-7 pb-2.5 px-3">
-                <p class="text-[8px] text-gold-400 font-bold">ช่วงบ่าย • รับผิดชอบเฉพาะหมวดหลัก</p>
-                <p class="text-[11px] font-extrabold leading-tight">📘 ใบงานที่ 2 : จัดทำคลังความรู้ Q&amp;A</p>
+                <p class="text-[8px] text-gold-400 font-bold">1 ธ.ค. (บ่าย) – 2 ธ.ค. 2569 (เช้า)</p>
+                <p class="text-[10.5px] font-extrabold leading-tight">📘 ใบงานที่ 2 : จัดทำ &amp; ปรับปรุงคลัง Q&amp;A</p>
               </div>
               <div class="gold-line" style="height:2px;"></div>
 
-              <div class="p-2.5 space-y-2 text-[9px]">
-                <!-- แถบความคืบหน้า + ดูตัวอย่าง -->
+              <!-- โหมด A: บ่ายวันที่ 1 ธ.ค. (ดึงคำถามช่วงเช้ามาตอบ) -->
+              <div id="af-demo-pull" class="p-2.5 space-y-2 text-[9px]">
                 <div class="bg-white rounded-2xl p-2.5 border border-slate-200 space-y-1.5">
                   <div class="flex justify-between items-center gap-1">
                     <span class="font-extrabold text-navy-900 truncate">หมวด 1 : กฎหมายจราจร</span>
@@ -849,7 +939,6 @@
                 <div class="bg-white rounded-2xl border-2 border-maroon-700/30 overflow-hidden">
                   <div class="bg-maroon-800 text-white px-2.5 py-1.5 font-extrabold">แบบฟอร์มจัดทำ Q&amp;A (1 ข้อ / ใบงาน)</div>
                   <div class="p-2.5 space-y-2">
-                    <!-- แถบผูกข้อช่วงเช้า -->
                     <div class="relative p-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-[8px] font-bold">
                       <span class="pin-badge pin-float -top-2 -right-1">2</span>
                       🔗 กำลังตอบประเด็นช่วงเช้า: <span class="bg-emerald-600 text-white px-1 rounded font-mono">ISS-004</span>
@@ -871,15 +960,14 @@
 
                     <div class="relative p-2 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
                       <span class="pin-badge pin-float -top-2 -right-1">3</span>
-                      <p class="font-extrabold text-navy-900 text-[8.5px]">3. แหล่งอ้างอิง (กรอก 2 ช่อง)</p>
+                      <p class="font-extrabold text-navy-900 text-[8.5px]">3. แหล่งอ้างอิง (กรอกครบ 2 ช่อง)</p>
                       <div class="grid grid-cols-2 gap-1 text-[7.5px]">
                         <div class="p-1 rounded bg-white border border-slate-200"><strong>3.1 สื่อ/PPT:</strong> อินโฟกราฟิก ศจร.ตร.</div>
                         <div class="p-1 rounded bg-white border border-slate-200"><strong>3.2 กฎหมาย:</strong> พ.ร.บ.จราจร ม.31/1</div>
                       </div>
                     </div>
 
-                    <div class="relative p-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[8px]">
-                      <span class="pin-badge pin-float -top-2 -right-1">4</span>
+                    <div class="p-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[8px]">
                       <strong class="text-amber-900">4. ข้อควรระวัง:</strong> หากแสดงผ่านแอปฯ DLT ถูกต้อง ห้ามออกใบสั่งข้อหาไม่พกพาเด็ดขาด
                     </div>
 
@@ -889,17 +977,77 @@
                   </div>
                 </div>
               </div>
+
+              <!-- โหมด B: เช้าวันที่ 2 ธ.ค. (ตัวกรองไล่เก็บงาน + กล่องเมนต์ผู้ทรงคุณวุฒิเหนือช่องแก้ไข) -->
+              <div id="af-demo-refine" class="hidden p-2.5 space-y-2 text-[9px]">
+                <!-- ตัวกรองด่วนไล่เก็บงาน -->
+                <div class="relative bg-emerald-50 rounded-2xl p-2 border border-emerald-300 space-y-1.5">
+                  <span class="pin-badge pin-float -top-2 -right-1">4</span>
+                  <p class="font-extrabold text-emerald-950 text-[8.5px]">🎯 แถบตัวกรองด่วนไล่เก็บงาน (เช้า 2 ธ.ค.)</p>
+                  <div class="flex flex-wrap gap-1 text-[7.5px] font-bold">
+                    <span class="px-1.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-600">💬 มีข้อเสนอแนะ (3)</span>
+                    <span class="px-1.5 py-0.5 rounded-lg bg-rose-50 text-maroon-800 border border-rose-300">⚖️ ขาดกฎหมาย (2)</span>
+                    <span class="px-1.5 py-0.5 rounded-lg bg-blue-50 text-navy-800 border border-blue-200">📊 ขาดสื่อ (1)</span>
+                    <span class="px-1.5 py-0.5 rounded-lg bg-white text-slate-700 border border-slate-300">⚠️ รอชื่อผู้ตรวจ (2)</span>
+                  </div>
+                  <div class="p-1.5 rounded-xl bg-white border border-amber-300 flex items-center justify-between gap-1">
+                    <span class="font-bold text-navy-900 truncate">QA-004 • เปิดรูปถ่ายใบขับขี่แทนได้ไหม?</span>
+                    <span class="px-1.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[7.5px] shrink-0">✏️ ปรับแก้ตามเมนต์</span>
+                  </div>
+                </div>
+
+                <!-- ฟอร์มแก้ไขพร้อมกล่องข้อเสนอแนะผู้ทรงคุณวุฒิข้างบน -->
+                <div class="bg-white rounded-2xl border-2 border-amber-400 overflow-hidden">
+                  <div class="bg-gradient-to-r from-maroon-800 to-navy-800 text-white px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="font-extrabold text-[8.5px]">กำลังปรับปรุง QA-004</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[7.5px]">✏️ โหมดแก้ไข</span>
+                  </div>
+                  <div class="p-2.5 space-y-2">
+                    <!-- กล่องข้อเสนอแนะเด้งเหนือฟอร์ม -->
+                    <div class="relative p-2 rounded-xl bg-gradient-to-r from-amber-50 via-yellow-50 to-teal-50 border-2 border-amber-400 space-y-1">
+                      <span class="pin-badge pin-float -top-2 -right-1">5</span>
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-extrabold text-amber-950 text-[8px]">💬 ข้อเสนอแนะผู้ทรงฯ (1)</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-teal-700 text-white font-bold text-[7px]">อ่านไปแก้ไปในจอเดียว</span>
+                      </div>
+                      <div class="p-1.5 rounded-lg bg-white border border-amber-300 text-[7.5px]">
+                        <p class="font-extrabold text-teal-900">⭐ พ.ต.อ.หญิง จินดา (ผู้ทรงคุณวุฒิ)</p>
+                        <p class="text-slate-700 mt-0.5">แนะนำเติม พ.ร.บ. แก้ไขเพิ่มเติม ฉบับที่ 12 พ.ศ. 2562 และย้ำแอปฯ ทางรัฐ ด้วยครับ</p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p class="font-extrabold text-emerald-800">2. คำตอบมาตรฐาน (ปรับปรุงแล้ว ✓)</p>
+                      <div class="p-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-[8px] mt-0.5">
+                        ใช้ภาพถ่ายแทนไม่ได้ ต้องแสดงผ่านแอปฯ DLT QR Licence หรือแอปฯ <strong>ทางรัฐ</strong> เท่านั้น
+                      </div>
+                    </div>
+
+                    <div>
+                      <p class="font-extrabold text-maroon-800">3.2 ระเบียบ / กฎหมาย (เติมครบแล้ว ✓)</p>
+                      <div class="p-1.5 rounded-lg bg-rose-50 border border-rose-300 text-[8px] mt-0.5">
+                        พ.ร.บ.จราจรทางบก พ.ศ. 2522 มาตรา 31/1 (แก้ไขเพิ่มเติม ฉบับที่ 12 พ.ศ. 2562)
+                      </div>
+                    </div>
+
+                    <div class="py-1.5 rounded-xl bg-maroon-700 text-white text-center font-extrabold text-[9px]">
+                      💾 บันทึกการแก้ไข / ปรับปรุง Q&amp;A
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+          <p class="no-print text-center text-[11px] text-maroon-700 font-semibold">💡 แตะแท็บ “📘 บ่าย 1 ธ.ค.” / “✏️ เช้า 2 ธ.ค.” ด้านบนเพื่อสลับดูภาพทั้ง 2 ช่วงเวลา</p>
         </div>
 
         <!-- คำอธิบายขั้นตอน -->
-        <div class="lg:col-span-7 space-y-3 text-xs sm:text-sm">
+        <div class="lg:col-span-7 space-y-2.5 text-xs sm:text-sm">
           <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300 flex items-start gap-2.5">
             <span class="pin-badge mt-0.5">1</span>
             <div>
-              <p class="font-extrabold text-amber-950">ดึงคำถามช่วงเช้าจากคิวมาตอบแบบอัตโนมัติ (ไม่ต้องพิมพ์ใหม่)</p>
-              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">ระบบรวบรวมคำถามช่วงเช้าของ <strong>ทั้ง 5 กลุ่ม</strong> ที่ถามเข้ามาในหมวดของท่านไว้ให้แล้ว เพียงกดปุ่ม <strong>“✍️ เลือกทำ Q&amp;A →”</strong> หรือเลือกจาก Dropdown ในข้อ 1 ข้อความคำถามจะถูกดึงลงฟอร์มให้ทันที (และหากอยากเพิ่มคำถามใหม่ที่ไม่มีในช่วงเช้า ก็กดปุ่ม <strong>“+ เพิ่ม Q&amp;A ใหม่”</strong> ได้เลย)</p>
+              <p class="font-extrabold text-amber-950">บ่าย 1 ธ.ค. : ดึงคำถามช่วงเช้าจากคิวมาตอบอัตโนมัติ (ไม่ต้องพิมพ์ใหม่)</p>
+              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">ระบบรวมคำถามช่วงเช้าของ <strong>ทั้ง 5 กลุ่ม</strong> ในหมวดของท่านไว้ให้แล้ว กดปุ่ม <strong>“✍️ เลือกทำ Q&amp;A →”</strong> หรือเลือกจาก Dropdown ในข้อ 1 ข้อความจะถูกดึงลงฟอร์มให้ทันที (หากอยากเพิ่มข้อใหม่กด <strong>+ เพิ่ม Q&amp;A ใหม่</strong>)</p>
             </div>
           </div>
 
@@ -907,23 +1055,31 @@
             <span class="pin-badge mt-0.5">2</span>
             <div>
               <p class="font-extrabold text-emerald-950">เกลาสำนวนคำถามได้ และระบบอัปเดตสถานะให้อัตโนมัติ</p>
-              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">เมื่อดึงข้อ <code class="font-mono font-bold">ISS</code> ลงมาแล้ว ท่านสามารถปรับสำนวนคำถามให้สละสลวยเหมาะกับแชทบอท AI ได้ เมื่อกดบันทึก ระบบจะเปลี่ยนสถานะข้อนั้นเป็น <strong>“✅ ทำ Q&amp;A แล้ว”</strong> และขยับแถบความคืบหน้าให้ทันที</p>
+              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">เมื่อดึงข้อ <code class="font-mono font-bold">ISS</code> ลงมาแล้ว สามารถปรับสำนวนให้สละสลวยเหมาะกับแชทบอท AI ได้ เมื่อบันทึก ระบบจะเปลี่ยนสถานะเป็น <strong>“✅ ทำ Q&amp;A แล้ว”</strong> และขยับแถบความคืบหน้าทันที</p>
             </div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 flex items-start gap-2.5">
             <span class="pin-badge mt-0.5">3</span>
             <div>
-              <p class="font-extrabold text-navy-900">กรอกแหล่งอ้างอิงให้ครบทั้ง 2 ช่อง (สำคัญมากสำหรับ AI)</p>
-              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">ระบุให้ชัดเจนทั้ง <strong>3.1 สื่อ / อินโฟกราฟิก / PowerPoint</strong> และ <strong>3.2 ระเบียบ / กฎหมาย / มาตรา / หนังสือสั่งการ</strong> เพื่อใช้เป็นฐานอ้างอิงที่เชื่อถือได้ของระบบแชทบอท</p>
+              <p class="font-extrabold text-navy-900">กรอกแหล่งอ้างอิงครบ 2 ช่อง + ข้อควรระวัง + ผู้ตรวจสอบ</p>
+              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">ระบุให้ครบทั้ง <strong>3.1 สื่อ / อินโฟกราฟิก / PowerPoint</strong> และ <strong>3.2 ระเบียบ / กฎหมาย / มาตรา</strong> รวมถึง <strong>4. ข้อควรระวัง</strong> และชื่อหัวหน้ากลุ่ม/ผู้ตรวจสอบ (กดปุ่ม <strong>✨ ดูตัวอย่าง</strong> ด้านบนดูได้ตลอดเวลา)</p>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-rose-50/80 border-2 border-rose-300 flex items-start gap-2.5">
             <span class="pin-badge mt-0.5">4</span>
             <div>
-              <p class="font-extrabold text-slate-900">ระบุข้อควรระวัง / ข้อยกเว้น &amp; ชื่อผู้ตรวจสอบ</p>
-              <p class="text-xs text-slate-600 leading-relaxed mt-0.5">หากมีข้อยกเว้นทางกฎหมายหรือจุดที่เจ้าหน้าที่มักพลาด ให้กรอกในข้อ 4 พร้อมระบุชื่อผู้บันทึกและหัวหน้ากลุ่ม/ผู้ตรวจสอบ หากไม่แน่ใจรูปแบบ สามารถกดปุ่ม <strong>“✨ ดูตัวอย่างการกรอกใบงาน”</strong> ด้านบนดูได้ตลอดเวลา</p>
+              <p class="font-extrabold text-maroon-800">เช้า 2 ธ.ค. : ใช้แถบตัวกรองด่วนไล่เก็บงานให้สมบูรณ์ 100%</p>
+              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">หัวหน้ากลุ่มและสมาชิกกดคัดกรองได้ทันทีว่ามีข้อไหน <strong>“💬 มีข้อเสนอแนะให้ปรับ”</strong>, <strong>“⚖️ ยังไม่ใส่กฎหมาย”</strong>, <strong>“📊 ยังไม่ใส่สื่อ/PPT”</strong> หรือ <strong>“⚠️ ยังไม่ระบุผู้ตรวจสอบ”</strong> เพื่อเก็บงานให้ครบก่อนนำเสนอบ่ายวันพุธ</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-teal-50/90 border-2 border-teal-300 flex items-start gap-2.5">
+            <span class="pin-badge mt-0.5">5</span>
+            <div>
+              <p class="font-extrabold text-teal-950">กด “✏️ ปรับแก้ตามเมนต์” — อ่านความเห็นผู้ทรงคุณวุฒิไปแก้ไปในจอเดียว</p>
+              <p class="text-xs text-slate-700 leading-relaxed mt-0.5">เมื่อกดปุ่ม <strong>“✏️ ปรับแก้ตามเมนต์”</strong> บนข้อที่มีความเห็น ระบบจะเปิด <strong>กล่องสีเหลืองแสดงข้อเสนอแนะของผู้ทรงคุณวุฒิ/วิทยากรไว้เหนือช่องพิมพ์คำตอบทันที</strong> ทำให้ปรับแก้คำตอบและกดบันทึกทับข้อเดิมได้อย่างแม่นยำโดยเลขรหัส QA ไม่เปลี่ยน</p>
             </div>
           </div>
         </div>
@@ -933,14 +1089,17 @@
     <!-- ========================================================================= -->
     <!--  บทที่ 5: คลังความรู้ Q&A & ข้อเสนอแนะ (review.html — แยกสิทธิ์ชัดเจน)       -->
     <!-- ========================================================================= -->
-    <section id="sec-5" class="print-page-break print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-      <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
-        <span class="w-10 h-10 rounded-2xl bg-teal-700 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">5</span>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">STEP 5 • KNOWLEDGE BASE &amp; EXPERT REVIEW</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">คลังความรู้ Q&amp;A ครบทั้ง 5 หมวด &amp; การบันทึกข้อเสนอแนะ</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">สำหรับอ่านทบทวนทุกหมวด เตรียมนำเสนอวันสุดท้าย และให้ผู้ทรงคุณวุฒิ/วิทยากรบันทึกความเห็นเพิ่มเติม</p>
+    <section id="sec-5" class="print-page-break print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-teal-700 text-gold-400 font-mono text-lg font-extrabold flex items-center justify-center shrink-0">5</span>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">STEP 5 • KNOWLEDGE BASE &amp; EXPERT REVIEW</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">คลังความรู้ Q&amp;A ครบทั้ง 5 หมวด &amp; การบันทึกข้อเสนอแนะ</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">สำหรับอ่านทบทวนทุกหมวด เตรียมนำเสนอวันสุดท้าย และให้ผู้ทรงคุณวุฒิ/วิทยากรบันทึกความเห็นเพิ่มเติม</p>
+          </div>
         </div>
+        <span id="role-tag-5" class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 text-[11px] font-extrabold shrink-0">เน้นพิเศษ: ผู้ทรงคุณวุฒิ / DGA</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -956,7 +1115,6 @@
               <div class="gold-line" style="height:2px;"></div>
 
               <div class="p-2.5 space-y-2 text-[9px]">
-                <!-- เครื่องมืออ่านสบายตา -->
                 <div class="relative bg-white rounded-2xl p-2 border border-slate-200 flex items-center justify-between gap-1">
                   <span class="pin-badge pin-float -top-2 -left-1">1</span>
                   <div class="flex items-center gap-1 text-[8px] font-bold">
@@ -968,7 +1126,6 @@
                   <span class="px-2 py-0.5 rounded-lg bg-teal-700 text-white font-bold text-[8px]">⤢ อ่านเต็มจอ</span>
                 </div>
 
-                <!-- การ์ด Q&A ตัวอย่าง -->
                 <div class="bg-white rounded-2xl p-2.5 border border-slate-200 space-y-2" style="border-left: 4px solid #1E3A8A;">
                   <div class="flex flex-wrap items-center gap-1 text-[8px]">
                     <span class="px-1.5 py-0.2 rounded bg-teal-800 text-gold-400 font-bold">ข้อที่ 1</span>
@@ -980,7 +1137,6 @@
                     <strong class="text-emerald-800">ตอบ:</strong> ใช้ภาพถ่ายแทนไม่ได้ ต้องแสดงผ่านแอปฯ DLT QR Licence หรือ ทางรัฐ เท่านั้น
                   </div>
 
-                  <!-- กล่องข้อเสนอแนะ -->
                   <div class="relative p-2 rounded-xl bg-teal-50 border border-teal-300 space-y-1 text-[8px]">
                     <span class="pin-badge pin-float -top-2 -right-1">2</span>
                     <p class="font-extrabold text-teal-950">💬 ข้อเสนอแนะจากผู้ทรงคุณวุฒิ / วิทยากร</p>
@@ -1009,8 +1165,8 @@
             <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 flex items-start gap-2">
               <span class="pin-badge mt-0.5">2</span>
               <div>
-                <p class="font-extrabold text-teal-950">ข้อเสนอแนะจะแสดงคู่กับคำตอบทันที</p>
-                <p class="text-xs text-slate-700 mt-0.5">สมาชิกกลุ่มสามารถเปิดอ่านข้อเสนอแนะของผู้ทรงคุณวุฒิ/วิทยากร เพื่อนำกลับไปปรับปรุงคำตอบในหน้าใบงานบ่ายให้สมบูรณ์ก่อนนำเสนอในวันที่ 2 ธ.ค.</p>
+                <p class="font-extrabold text-teal-950">ข้อเสนอแนะส่งตรงขึ้นหน้าแก้ไขของกลุ่มทันที</p>
+                <p class="text-xs text-slate-700 mt-0.5">ความเห็นที่ผู้ทรงคุณวุฒิ/วิทยากรบันทึกไว้จะแสดงคู่กับคำตอบ และเด้งขึ้นบน <strong>กล่องเตือนเหนือฟอร์มแก้ไข</strong> ให้กลุ่มปรับแก้ได้ทันทีในเช้าวันที่ 2 ธ.ค.</p>
               </div>
             </div>
           </div>
@@ -1026,24 +1182,24 @@
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
                     <th class="py-2 px-3 font-bold">บทบาท</th>
                     <th class="py-2 px-2.5 font-bold text-center">ใบงานเช้า</th>
-                    <th class="py-2 px-2.5 font-bold text-center">ใบงานบ่าย (Q&amp;A)</th>
+                    <th class="py-2 px-2.5 font-bold text-center">ใบงาน Q&amp;A / ปรับแก้</th>
                     <th class="py-2 px-2.5 font-bold text-center">คลัง Q&amp;A / เมนต์</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 bg-white">
-                  <tr>
+                  <tr id="perm-row-participant">
                     <td class="py-2 px-3 font-bold text-navy-900">👥 ผู้เข้าร่วมสัมมนา</td>
                     <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">บันทึกครบ 5 หมวด (ตามรอบ)</td>
-                    <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">ตอบ/แก้ เฉพาะหมวดหลักของกลุ่ม</td>
+                    <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">ตอบ/ปรับแก้ เฉพาะหมวดหลักของกลุ่ม</td>
                     <td class="py-2 px-2.5 text-center text-slate-600">อ่านได้ครบ 5 หมวด</td>
                   </tr>
-                  <tr class="bg-amber-50/40">
+                  <tr id="perm-row-reviewer" class="bg-amber-50/40">
                     <td class="py-2 px-3 font-bold text-amber-950">⭐ ผู้ทรงคุณวุฒิ / วิทยากร</td>
                     <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">ดูและช่วยบันทึกได้ทุกหมวด</td>
                     <td class="py-2 px-2.5 text-center text-amber-800 font-semibold">ดูครบ 5 หมวด + กดเพิ่มข้อเสนอแนะ</td>
                     <td class="py-2 px-2.5 text-center text-teal-800 font-extrabold">อ่านครบ 5 หมวด + บันทึกข้อเสนอแนะ</td>
                   </tr>
-                  <tr>
+                  <tr id="perm-row-dga">
                     <td class="py-2 px-3 font-bold text-slate-800">👁️ ผู้แทน DGA / สพร.</td>
                     <td class="py-2 px-2.5 text-center text-slate-600">ดูข้อมูลอย่างเดียว</td>
                     <td class="py-2 px-2.5 text-center text-slate-600">ดูข้อมูลอย่างเดียว</td>
@@ -1060,14 +1216,17 @@
     <!-- ========================================================================= -->
     <!--  บทที่ 6: การทำแบบประเมินความพึงพอใจ (นิรนาม 100%)                         -->
     <!-- ========================================================================= -->
-    <section id="sec-6" class="print-page-break print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-      <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
-        <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0">6</span>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">STEP 6 • ANONYMOUS EVALUATION</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">การทำแบบประเมินความพึงพอใจ 10 ข้อ (นิรนาม 100%)</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ทำในวันสุดท้ายของการสัมมนา (2 ธ.ค. 69) เพื่อให้ครบ 4/4 กิจกรรมบนหน้าบัตรของท่าน</p>
+    <section id="sec-6" class="print-page-break print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 transition-all">
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div class="flex items-start gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0">6</span>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">STEP 6 • ANONYMOUS EVALUATION</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">การทำแบบประเมินความพึงพอใจ 10 ข้อ (นิรนาม 100%)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ทำในวันสุดท้ายของการสัมมนา (2 ธ.ค. 69) เพื่อให้ครบ 4/4 กิจกรรมบนหน้าบัตรของท่าน</p>
+          </div>
         </div>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold shrink-0">สำคัญสำหรับทุกท่าน</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -1081,19 +1240,16 @@
               </div>
 
               <div class="p-2.5 space-y-2 text-[9px]">
-                <!-- Tab Switcher -->
                 <div class="relative grid grid-cols-2 gap-1 p-1 bg-white rounded-xl border border-slate-200 font-bold text-center">
                   <span class="pin-badge pin-float -top-2 right-1">1</span>
                   <div class="py-1 rounded-lg text-slate-500">📖 ข้อมูล &amp; เอกสาร</div>
                   <div class="py-1 rounded-lg bg-maroon-700 text-white">⭐ แบบประเมินผล</div>
                 </div>
 
-                <!-- ป้ายนิรนาม -->
                 <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[8px] leading-snug">
                   <strong>🛡️ แบบประเมินนิรนาม 100%:</strong> ไม่บันทึกชื่อหรือรหัสคู่กับผลคะแนน
                 </div>
 
-                <!-- ข้อคำถามตัวอย่าง -->
                 <div class="relative bg-white rounded-2xl p-2.5 border border-slate-200 space-y-2">
                   <span class="pin-badge pin-float -top-2 -right-1">2</span>
                   <span class="inline-block px-2 py-0.5 rounded bg-navy-700 text-white text-[8px] font-bold">มิติที่ 1: ด้านเนื้อหาสาระ</span>
@@ -1107,7 +1263,6 @@
                   </div>
                 </div>
 
-                <!-- ช่องข้อเสนอแนะ & ปุ่มส่ง -->
                 <div class="bg-white rounded-2xl p-2.5 border border-slate-200 space-y-1.5">
                   <p class="font-bold text-slate-800">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</p>
                   <div class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[8px]">อยากให้เพิ่มฟีเจอร์ค้นหามาตรา...</div>
@@ -1117,7 +1272,6 @@
                   </div>
                 </div>
 
-                <!-- Progress 4/4 -->
                 <div class="bg-white rounded-xl p-2 border border-emerald-200 space-y-1">
                   <div class="flex justify-between text-[8px] font-bold">
                     <span class="text-slate-700">ความคืบหน้ากิจกรรม</span>
@@ -1167,7 +1321,7 @@
     <!-- ========================================================================= -->
     <!--  คำถามที่พบบ่อย (FAQ) & การแก้ปัญหาเบื้องต้นหน้างาน                         -->
     <!-- ========================================================================= -->
-    <section class="print-break-avoid bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+    <section class="print-break-avoid guide-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
       <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
         <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
           <i data-lucide="help-circle" class="w-5 h-5"></i>
@@ -1187,8 +1341,8 @@
         </div>
 
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <p class="font-extrabold text-slate-900">❓ หากส่งผู้แทนเข้าร่วม หรืออยากแก้คู่พัก/แนบหนังสือส่งตัว ทำอย่างไร?</p>
-          <p class="text-slate-600 leading-relaxed">กดปุ่ม <strong>“ขอแก้ไข / แจ้งผู้แทน”</strong> ใต้หน้าบัตร กรอกข้อมูลหรือแนบไฟล์ (ไม่เกิน 5MB) แล้วกดส่ง คำขอจะเด้งแจ้งเจ้าหน้าที่โต๊ะลงทะเบียนเพื่ออนุมัติอัปเดตทันที</p>
+          <p class="font-extrabold text-slate-900">❓ เช้าวันที่ 2 ธ.ค. จะปรับปรุงร่างคำตอบ Q&amp;A ตามข้อเสนอแนะได้อย่างไร?</p>
+          <p class="text-slate-600 leading-relaxed">กดปุ่ม <strong>“ปรับปรุง Q&amp;A”</strong> ใต้หน้าบัตร → กดปุ่มตัวกรอง <strong>“💬 มีข้อเสนอแนะให้ปรับ”</strong> → กด <strong>“✏️ ปรับแก้ตามเมนต์”</strong> ข้อเสนอแนะของผู้ทรงคุณวุฒิจะเด้งขึ้นมาเหนือช่องพิมพ์ให้อ่านไปแก้ไปในหน้าจอเดียวครับ</p>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
@@ -1212,9 +1366,178 @@
     โครงการสัมมนาจัดทำคลังความรู้งานจราจร เพื่อสนับสนุนระบบแชทบอท AI “คู่หูจราจร” • 30 พ.ย. – 2 ธ.ค. 2569
   </footer>
 
-  <script>
-    let demoEpassSide = 'front';
+  <!-- Toast Container -->
+  <div id="toast-box" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
 
+  <script>
+    const VENUE_WIFI_SSID = 'Pinehurst_Guest';
+    const VENUE_WIFI_PASS = '12345678';
+    const FONT_LABELS = ['ปกติ', 'ใหญ่', 'ใหญ่มาก'];
+
+    function safeGet(k, def = '') { try { return localStorage.getItem(k) ?? def; } catch (e) { return def; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    let currentRole = 'participant'; // 'participant' | 'reviewer' | 'dga'
+    let fontLevel = Math.max(0, Math.min(2, Number(safeGet('ai_seminar_guide_font', '0')) || 0));
+    let sepiaOn = safeGet('ai_seminar_guide_sepia', 'false') === 'true';
+    let demoEpassSide = 'front';
+    let demoAfMode = 'pull'; // 'pull' | 'refine'
+
+    const ROLE_CONFIGS = {
+      participant: {
+        boxCls: 'p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs sm:text-sm text-navy-900 leading-relaxed',
+        html: '<strong>👥 เส้นทางสำหรับผู้เข้าร่วมสัมมนา:</strong> อ่านครบทั้ง <strong>6 ขั้นตอน</strong> โดยเน้น <strong>บทที่ 2</strong> (บัตร E-Pass &amp; ขอแก้ไข/แนบหนังสือส่งตัว), <strong>บทที่ 3</strong> (ใบงานเช้า 5 หมวด) และ <strong>บทที่ 4</strong> (จัดทำ Q&amp;A บ่าย 1 ธ.ค. + ปรับแก้ตามข้อเสนอแนะเช้า 2 ธ.ค.) และปิดท้ายด้วยแบบประเมินนิรนาม 10 ข้อใน <strong>บทที่ 6</strong> ครับ',
+        highlightSections: ['sec-3', 'sec-4'],
+        collapseSections: []
+      },
+      reviewer: {
+        boxCls: 'p-3.5 rounded-2xl bg-amber-50/95 border-2 border-amber-400 text-xs sm:text-sm text-amber-950 leading-relaxed',
+        html: '<strong>⭐ เส้นทางสำหรับท่านผู้ทรงคุณวุฒิ / คณะวิทยากร:</strong> จุดสำคัญที่สุดของท่านคือ <strong>บทที่ 1</strong> (สแกนป้ายเช็กอิน), <strong>บทที่ 2</strong> (เปิดบัตร VIP E-Pass) และ <strong>บทที่ 5 (คลังความรู้ Q&amp;A &amp; การบันทึกข้อเสนอแนะ)</strong> ซึ่งสามารถขยายตัวอักษรใหญ่สบายตาและบันทึกความเห็นได้ครบทั้ง 5 หมวด (ความเห็นจะส่งตรงขึ้นหน้าแก้ไขของกลุ่มในเช้าวันที่ 2 ธ.ค. ทันที) — <em>ระบบย่อบทที่ 3–4 ไว้ให้เพื่อความกระชับ สามารถกดขยายดูได้หากต้องการครับ</em>',
+        highlightSections: ['sec-5'],
+        collapseSections: ['sec-3', 'sec-4']
+      },
+      dga: {
+        boxCls: 'p-3.5 rounded-2xl bg-teal-50/95 border-2 border-teal-400 text-xs sm:text-sm text-teal-950 leading-relaxed',
+        html: '<strong>👁️ เส้นทางสำหรับผู้แทน สพร. (DGA):</strong> ท่านสามารถดูภาพรวมและคัดกรองคลังความรู้งานจราจรได้ครบทั้ง 5 หมวดแบบเรียลไทม์ โดยเน้น <strong>บทที่ 1</strong> (สแกนป้าย), <strong>บทที่ 2</strong> (บัตร DGA E-Pass) และ <strong>บทที่ 5 (คลัง Q&amp;A ครบ 5 หมวดในโหมดสังเกตการณ์)</strong> พร้อมรับชมการนำเสนอและทำแบบประเมินใน <strong>บทที่ 6</strong> — <em>ระบบย่อบทที่ 3–4 ไว้ให้เพื่อความกระชับ สามารถกดขยายดูได้ครับ</em>',
+        highlightSections: ['sec-5'],
+        collapseSections: ['sec-3', 'sec-4']
+      }
+    };
+
+    // ==================== INITIALIZATION ====================
+    function initGuideApp() {
+      applyGuideFont(fontLevel, false);
+      applySepiaUi();
+
+      // อ่านบทบาทจาก URL ?role=participant|reviewer|dga ที่ส่งมาจากหน้า portal.html
+      const params = new URLSearchParams(window.location.search);
+      const urlRole = String(params.get('role') || '').trim().toLowerCase();
+      if (urlRole === 'reviewer' || urlRole === 'expert') {
+        currentRole = 'reviewer';
+      } else if (urlRole === 'dga' || urlRole === 'dga_viewer') {
+        currentRole = 'dga';
+      } else {
+        currentRole = 'participant';
+      }
+
+      selectGuideRole(currentRole, false);
+      switchAfDemo('pull');
+      updateReadingProgress();
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGuideApp);
+    } else {
+      initGuideApp();
+    }
+
+    // ==================== ลูกเล่นข้อ 1: ตัวสลับคู่มือตามบทบาท ====================
+    function selectGuideRole(role, notify = true) {
+      currentRole = ROLE_CONFIGS[role] ? role : 'participant';
+      const cfg = ROLE_CONFIGS[currentRole];
+
+      // อัปเดตสไตล์ปุ่มเลือกบทบาท 3 ปุ่ม
+      const btnStyles = {
+        participant: { active: 'border-navy-700 bg-navy-700 text-white shadow-md', idle: 'border-slate-200 bg-slate-50 hover:border-navy-400 text-slate-800' },
+        reviewer: { active: 'border-amber-500 bg-amber-400 text-slate-950 shadow-md', idle: 'border-slate-200 bg-slate-50 hover:border-amber-400 text-slate-800' },
+        dga: { active: 'border-teal-700 bg-teal-700 text-white shadow-md', idle: 'border-slate-200 bg-slate-50 hover:border-teal-500 text-slate-800' }
+      };
+      ['participant', 'reviewer', 'dga'].forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (!btn) return;
+        btn.className = `p-3 rounded-2xl border-2 text-left flex items-center gap-3 transition ${r === currentRole ? btnStyles[r].active : btnStyles[r].idle}`;
+      });
+
+      // อัปเดตกล่องสรุปเฉพาะบทบาท
+      const sumBox = document.getElementById('role-summary-box');
+      if (sumBox) {
+        sumBox.className = cfg.boxCls;
+        sumBox.innerHTML = cfg.html;
+      }
+
+      // ไฮไลต์บทที่สำคัญ & ย่อ/ขยายบทที่ไม่ใช่ภารกิจหลัก (สามารถกดเปิดดูได้ตลอด)
+      ['sec-3', 'sec-4', 'sec-5'].forEach(secId => {
+        const secEl = document.getElementById(secId);
+        const bodyEl = document.getElementById(`${secId}-body`);
+        const toggleBtn = document.getElementById(`toggle-${secId}`);
+        if (!secEl) return;
+
+        secEl.classList.toggle('role-highlight-ring', cfg.highlightSections.includes(secId));
+
+        if (bodyEl && toggleBtn) {
+          const shouldCollapse = cfg.collapseSections.includes(secId);
+          bodyEl.classList.toggle('hidden', shouldCollapse);
+          toggleBtn.classList.toggle('hidden', !shouldCollapse);
+          toggleBtn.textContent = shouldCollapse ? 'ดูรายละเอียดของกลุ่ม ▾' : 'ซ่อนรายละเอียด ▴';
+        }
+      });
+
+      // ไฮไลต์แถวในตารางสิทธิ์บทที่ 5
+      ['participant', 'reviewer', 'dga'].forEach(r => {
+        const row = document.getElementById(`perm-row-${r}`);
+        if (!row) return;
+        row.className = r === currentRole ? 'bg-amber-100/80 font-extrabold ring-1 ring-inset ring-amber-400' : '';
+      });
+
+      if (notify) {
+        const names = { participant: 'ผู้เข้าร่วมสัมมนา', reviewer: 'ผู้ทรงคุณวุฒิ / วิทยากร', dga: 'ผู้แทน สพร. (DGA)' };
+        showToast(`ปรับคู่มือสำหรับ “${names[currentRole]}” แล้ว`, 'info');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSectionBody(bodyId, btnId) {
+      const body = document.getElementById(bodyId);
+      const btn = document.getElementById(btnId);
+      if (!body || !btn) return;
+      const isNowHidden = body.classList.toggle('hidden');
+      btn.textContent = isNowHidden ? 'ดูรายละเอียดของกลุ่ม ▾' : 'ซ่อนรายละเอียด ▴';
+    }
+
+    // ==================== ลูกเล่นข้อ 2: ปรับขนาดตัวอักษร (ก- / ก+) & โหมดถนอมสายตา ====================
+    function applyGuideFont(level, notify = false) {
+      fontLevel = Math.max(0, Math.min(2, Number(level) || 0));
+      safeSet('ai_seminar_guide_font', String(fontLevel));
+
+      const root = document.documentElement;
+      root.classList.remove('guide-font-0', 'guide-font-1', 'guide-font-2');
+      root.classList.add(`guide-font-${fontLevel}`);
+
+      const lbl = document.getElementById('guide-font-label');
+      const decBtn = document.getElementById('btn-font-dec');
+      const incBtn = document.getElementById('btn-font-inc');
+      if (lbl) lbl.textContent = FONT_LABELS[fontLevel] || 'ปกติ';
+      if (decBtn) decBtn.disabled = fontLevel <= 0;
+      if (incBtn) incBtn.disabled = fontLevel >= 2;
+      if (notify) showToast(`ปรับขนาดตัวอักษรเป็น “${FONT_LABELS[fontLevel]}” แล้ว`, 'info');
+    }
+
+    function stepGuideFont(delta) {
+      applyGuideFont(fontLevel + delta, true);
+    }
+
+    function toggleSepiaMode() {
+      sepiaOn = !sepiaOn;
+      safeSet('ai_seminar_guide_sepia', String(sepiaOn));
+      applySepiaUi();
+      showToast(sepiaOn ? 'เปิดโหมดถนอมสายตา (Sepia) แล้ว' : 'กลับสู่พื้นหลังโหมดปกติแล้ว', 'info');
+    }
+
+    function applySepiaUi() {
+      document.body.classList.toggle('theme-sepia', sepiaOn);
+      const btn = document.getElementById('btn-sepia-toggle');
+      const lbl = document.getElementById('sepia-label');
+      if (btn) {
+        btn.className = sepiaOn
+          ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-300 text-slate-950 border border-amber-200 text-[11px] font-extrabold transition'
+          : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-amber-100 transition';
+      }
+      if (lbl) lbl.textContent = sepiaOn ? 'โหมดปกติ' : 'ถนอมสายตา';
+    }
+
+    // ==================== INTERACTIVE PHONE DEMOS (บทที่ 2 & บทที่ 4) ====================
     function toggleDemoEpass(targetSide) {
       if (targetSide === 'front' || targetSide === 'back') {
         demoEpassSide = targetSide;
@@ -1237,12 +1560,64 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        if (window.lucide) lucide.createIcons();
-      });
-    } else {
-      if (window.lucide) lucide.createIcons();
+    function switchAfDemo(mode) {
+      demoAfMode = mode === 'refine' ? 'refine' : 'pull';
+      const isPull = demoAfMode === 'pull';
+      document.getElementById('af-demo-pull')?.classList.toggle('hidden', !isPull);
+      document.getElementById('af-demo-refine')?.classList.toggle('hidden', isPull);
+
+      const bPull = document.getElementById('af-tab-pull');
+      const bRef = document.getElementById('af-tab-refine');
+      if (bPull && bRef) {
+        bPull.className = isPull
+          ? 'px-2.5 py-1.5 rounded-lg font-extrabold bg-maroon-700 text-white transition'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold text-slate-600 transition';
+        bRef.className = !isPull
+          ? 'px-2.5 py-1.5 rounded-lg font-extrabold bg-amber-400 text-slate-950 transition'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold text-slate-600 transition';
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function copyVenueWifi() {
+      const ta = document.createElement('textarea');
+      ta.value = VENUE_WIFI_PASS;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`คัดลอกรหัส Wi-Fi (${VENUE_WIFI_PASS}) แล้ว • เครือข่าย: ${VENUE_WIFI_SSID}`, 'success');
+      } catch (e) {
+        showToast(`Wi-Fi: ${VENUE_WIFI_SSID} • รหัสผ่าน: ${VENUE_WIFI_PASS}`, 'info');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function updateReadingProgress() {
+      const bar = document.getElementById('reading-progress-bar');
+      if (!bar) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-navy-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
     }
   </script>
 </body>
