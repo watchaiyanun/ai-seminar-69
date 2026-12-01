@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จอจับเวลากลุ่มย่อย (15 นาที / ปรับเวลาเองได้) - AI คู่หูจราจร</title>
+
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'sans-serif'] },
+          colors: {
+            navy: { 700: '#1E3A8A', 800: '#172554', 900: '#0F172A' },
+            maroon: { 600: '#9F1239', 700: '#881337', 800: '#6B0F2A' },
+            gold: { 300: '#FDE68A', 400: '#F3D478', 500: '#D4AF37' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html, body {
+      font-family: 'Prompt', sans-serif;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* พื้นหลังเวทีคมชัดสูงสำหรับโปรเจกเตอร์ห้องประชุม */
+    .stage-dark-bg {
+      background-color: #070B14;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(30, 58, 138, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(136, 19, 55, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(212, 175, 55, 0.12) 0%, transparent 45%);
+    }
+
+    /* ตัวเลขจับเวลาขนาดใหญ่แบบ Tabular Numbers ไม่ขยับซ้ายขวา */
+    .timer-digits {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      text-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+    }
+    .urgent-ring {
+      animation: urgentPulse 1.4s ease-in-out infinite;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="stage-dark-bg text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ==================== TOP STAGE BAR ==================== -->
+  <header class="shrink-0 bg-slate-950/80 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-700 to-maroon-700 border border-gold-400/70 flex items-center justify-center shrink-0 shadow">
+        <i data-lucide="timer" class="w-5 h-5 text-gold-300"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">จับเวลากิจกรรมกลุ่มย่อย (World Café) — AI คู่หูจราจร</h1>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
+          <span id="sync-status" class="truncate">กำลังเชื่อมต่อฐานข้อมูลกลุ่ม...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- นาฬิกาเวลาจริง -->
+      <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs sm:text-sm font-bold text-gold-300">
+        <span id="live-clock">--:--:--</span> น.
+      </div>
+
+      <!-- ปุ่มเปิด/ปิดเสียงเตือน -->
+      <button type="button" id="btn-sound" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+        <span id="sound-label">เสียง: เปิด</span>
+      </button>
+
+      <!-- ทดสอบเสียงกระดิ่ง -->
+      <button type="button" onclick="playChime('finish')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 transition" title="ทดสอบเสียงกระดิ่งหมดเวลา">
+        🔔 เทสต์เสียง
+      </button>
+
+      <!-- ปุ่มเต็มจอ -->
+      <button type="button" onclick="toggleFullscreen()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-extrabold transition" title="เปิดเต็มจอ (กด F)">
+        <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+        <span>เต็มจอ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-5">
+
+    <!-- ส่วนบน: กล่องจับเวลาขนาดใหญ่ + แผงตั้งเวลาเอง -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- ฝั่งซ้าย (8 คอลัมน์): หน้าปัดจับเวลาหลัก -->
+      <div id="timer-card" class="lg:col-span-8 bg-slate-900/85 backdrop-blur-md rounded-3xl border-2 border-white/15 p-5 sm:p-8 flex flex-col justify-between gap-5 shadow-2xl transition-all duration-300">
+        <!-- แถบสถานะรอบและหัวข้อ -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="phase-badge" class="px-3.5 py-1 rounded-full bg-navy-700 border border-blue-400/50 text-gold-300 text-xs sm:text-sm font-extrabold">
+              ☀️ ช่วงระดมสมองกลุ่มย่อย
+            </span>
+            <span id="round-pill" class="px-3.5 py-1 rounded-full bg-gold-500 text-slate-950 font-mono text-xs sm:text-sm font-extrabold">
+              รอบที่ 1 / 5
+            </span>
+          </div>
+          <span id="timer-status-text" class="px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-bold">
+            พร้อมเริ่มจับเวลา (15 นาที)
+          </span>
+        </div>
+
+        <!-- ตัวเลขเวลาขนาดยักษ์ -->
+        <div class="text-center py-2 sm:py-4 space-y-3">
+          <div id="timer-display" class="timer-digits font-mono font-extrabold text-7xl sm:text-8xl xl:text-[9.5rem] leading-none text-white transition-colors duration-300">
+            15:00
+          </div>
+          <p id="timer-sub-message" class="text-sm sm:text-lg font-semibold text-blue-200/90">
+            ระดมสมองประเด็นปัญหาในหมวดประจำโต๊ะ (ส่งทีละ 1 ประเด็นผ่านหน้าใบงานเช้า)
+          </p>
+        </div>
+
+        <!-- แถบ Progress Bar + ปุ่มควบคุมหลัก -->
+        <div class="space-y-4">
+          <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+            <div id="timer-progress" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-gold-400 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2.5">
+            <!-- ปุ่มเริ่ม / พัก / รีเซ็ต -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-start-pause" onclick="toggleTimer()" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-base sm:text-lg font-extrabold shadow-lg transition min-w-[165px]">
+                <i data-lucide="play" class="w-5 h-5"></i>
+                <span>เริ่มจับเวลา</span>
+              </button>
+              <button type="button" onclick="resetTimer()" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-bold transition" title="รีเซ็ตเวลา (กด R)">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>รีเซ็ต</span>
+              </button>
+            </div>
+
+            <!-- ปุ่มเพิ่ม/ลดเวลาสดระหว่างจับเวลา -->
+            <div class="flex items-center gap-1.5 bg-black/35 p-1.5 rounded-2xl border border-white/10 text-xs font-extrabold">
+              <span class="text-slate-400 px-1.5 hidden sm:inline">ปรับสด:</span>
+              <button type="button" onclick="adjustLiveSeconds(-60)" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition">-1 นาที</button>
+              <button type="button" onclick="adjustLiveSeconds(60)" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">+1 นาที</button>
+              <button type="button" onclick="adjustLiveSeconds(300)" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/30 transition">+5 นาที</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ฝั่งขวา (4 คอลัมน์): แผงตั้งเวลาเอง + คุมรอบหมุนเวียน 1-5 -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+
+        <!-- การ์ดที่ 1: เลือกเวลาด่วน & กำหนดเวลาเอง -->
+        <div class="bg-slate-900/85 backdrop-blur-md rounded-3xl border border-white/15 p-4 sm:p-5 space-y-3.5 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              ตั้งเวลาจับเวลา (ค่าเริ่มต้น 15 นาที)
+            </h2>
+            <span id="configured-time-pill" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-sky-200">15:00</span>
+          </div>
+
+          <!-- ปุ่มเลือกเวลาด่วน -->
+          <div class="grid grid-cols-3 gap-2 text-xs font-extrabold" id="preset-buttons">
+            <button type="button" data-min="5" onclick="selectPresetMinutes(5)" class="preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">5 นาที</button>
+            <button type="button" data-min="10" onclick="selectPresetMinutes(10)" class="preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">10 นาที</button>
+            <button type="button" data-min="15" onclick="selectPresetMinutes(15)" class="preset-btn py-2.5 rounded-xl bg-gold-500 text-slate-950 border-2 border-gold-300 shadow transition">15 นาที ★</button>
+            <button type="button" data-min="20" onclick="selectPresetMinutes(20)" class="preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">20 นาที</button>
+            <button type="button" data-min="25" onclick="selectPresetMinutes(25)" class="preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">25 นาที</button>
+            <button type="button" data-min="30" onclick="selectPresetMinutes(30)" class="preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">30 นาที</button>
+          </div>
+
+          <!-- ฟอร์มพิมพ์กำหนดเวลาเอง (นาที : วินาที) -->
+          <form onsubmit="applyCustomTime(event)" class="pt-2 border-t border-white/10 space-y-2">
+            <label class="block text-xs font-bold text-slate-300">หรือพิมพ์กำหนดเวลาเอง (นาที / วินาที):</label>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 relative">
+                <input type="number" id="custom-min" min="0" max="180" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-mono text-base font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-gold-400" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">นาที</span>
+              </div>
+              <span class="font-mono font-bold text-slate-400">:</span>
+              <div class="w-24 relative">
+                <input type="number" id="custom-sec" min="0" max="59" value="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-mono text-base font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-gold-400" />
+                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">วิ</span>
+              </div>
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shrink-0 transition">
+                ตั้งเวลา
+              </button>
+            </div>
+          </form>
+
+          <!-- ปุ่มสลับโหมดพักเปลี่ยนโต๊ะ 2 นาที -->
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300 font-semibold">
+              <input type="checkbox" id="chk-auto-rotate" class="w-4 h-4 rounded accent-gold-500" />
+              <span>หมดเวลาแล้วเปลี่ยนรอบอัตโนมัติ</span>
+            </label>
+            <button type="button" onclick="startTransitionBreak()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold transition">
+              🚶 พักย้ายโต๊ะ 2 น.
+            </button>
+          </div>
+        </div>
+
+        <!-- การ์ดที่ 2: ควบคุมรอบหมุนเวียน 1-5 & ซิงค์ขึ้นบัตรทุกคน -->
+        <div class="bg-slate-900/85 backdrop-blur-md rounded-3xl border border-white/15 p-4 sm:p-5 space-y-3 shadow-xl flex-1 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+                คุมรอบหมุนเวียน (ซิงค์ปลดล็อกใบงานเช้า)
+              </h2>
+              <span id="server-round-tag" class="text-[10.5px] font-mono font-bold text-slate-400">เวที: รอบ 1</span>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5" id="round-buttons">
+              <!-- สร้างด้วย JS -->
+            </div>
+          </div>
+
+          <button type="button" id="btn-sync-round" onclick="syncRoundToServer(currentRound)" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-navy-700 hover:from-indigo-500 hover:to-blue-700 border border-indigo-400/50 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow transition">
+            <i data-lucide="radio" class="w-4 h-4 text-gold-300"></i>
+            <span id="btn-sync-round-text">📢 ซิงค์รอบที่ 1 ขึ้นบัตรทุกคน</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ส่วนล่าง: กระดานตำแหน่ง 5 โต๊ะฐานในรอบปัจจุบัน + ยอดคำถามช่วงเช้าสด -->
+    <section class="bg-slate-900/75 backdrop-blur-md rounded-3xl border border-white/15 p-4 sm:p-5 space-y-3 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-gold-400"></i>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">
+            แผนผังโต๊ะหมุนเวียนทั้ง 5 หมวด (<span id="board-round-title" class="text-gold-300">รอบที่ 1 / 5</span>)
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span id="morning-total-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
+            ยอดประเด็นช่วงเช้าทั้งหมด: 0 ข้อ
+          </span>
+          <span class="hidden sm:inline">คีย์ลัด: <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Space</kbd> เริ่ม/พัก • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">R</kbd> รีเซ็ต • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">F</kbd> เต็มจอ</span>
+        </div>
+      </div>
+
+      <div id="tables-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- สร้างการ์ด 5 โต๊ะด้วย JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyzFnUSHX2NoQ7jDrhtsd9pcOJPkyVjwLzn8RXkFltz6NfxLgGrzE-aqMKJT8HXH2eq/exec";
+    const sGet = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+    const sSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const API_URL = sGet('ai_seminar_api_url', DEFAULT_API_URL) || DEFAULT_API_URL;
+
+    const TOPICS = [
+      { no: 1, short: 'กฎหมายจราจร', name: 'ด้านกฎหมายจราจรและกฎหมายที่เกี่ยวข้อง', color: '#2563EB' },
+      { no: 2, short: 'คู่มือ / SOP', name: 'คู่มือแนวทางมาตรฐานการปฏิบัติงาน (SOP)', color: '#0D9488' },
+      { no: 3, short: 'ไอที PTM/TPCC', name: 'ระบบเทคโนโลยีสารสนเทศงานจราจร (PTM / TPCC)', color: '#6366F1' },
+      { no: 4, short: 'การเงินและงบฯ', name: 'การปฏิบัติงานด้านการเงินและงบประมาณ', color: '#D97706' },
+      { no: 5, short: 'ข้อโต้แย้งประชาชน', name: 'ประเด็นข้อโต้แย้งจากประชาชน', color: '#E11D48' }
+    ];
+
+    // ==================== TIMER STATE (ค่าเริ่มต้น 15 นาที = 900 วินาที) ====================
+    let configuredSeconds = Math.max(10, Number(sGet('ai_seminar_timer_sec', '900')) || 900);
+    let remainingSeconds = configuredSeconds;
+    let isRunning = false;
+    let isBreakMode = false;
+    let timerInterval = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // ==================== WORKSHOP SYNC STATE ====================
+    let currentRound = 1;
+    let serverRound = 1;
+    let morningIssues = [];
+    let groupConfigs = [];
+
+    // ==================== INITIALIZATION ====================
+    function initTimerApp() {
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      syncCustomInputsFromSeconds(configuredSeconds);
+      highlightPresetButton(configuredSeconds);
+      renderTimerDisplay();
+      renderRoundControls();
+      renderTablesBoard();
+      refreshIcons();
+
+      // ดึงรอบปัจจุบันและยอดคำถามช่วงเช้าจาก Google Sheets
+      fetchLiveWorkshopStatus();
+      setInterval(() => {
+        if (!document.hidden) fetchLiveWorkshopStatus();
+      }, 12000);
+
+      // คีย์ลัดสำหรับคุมหน้าเวที
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === ' ') {
+          e.preventDefault();
+          toggleTimer();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          resetTimer();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTimerApp);
+    } else {
+      initTimerApp();
+    }
+
+    function refreshIcons() {
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    }
+
+    function updateClock() {
+      const el = document.getElementById('live-clock');
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString('th-TH', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok'
+      });
+    }
+
+    // ==================== WEB AUDIO CHIMES (ไม่ต้องใช้ไฟล์เสียงภายนอก) ====================
+    function ensureAudioCtx() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playChime(kind = 'warn') {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = kind === 'finish'
+          ? [{ f: 880, t: 0, d: 0.25 }, { f: 1174.66, t: 0.26, d: 0.25 }, { f: 880, t: 0.55, d: 0.25 }, { f: 1174.66, t: 0.82, d: 0.55 }]
+          : [{ f: 784, t: 0, d: 0.2 }, { f: 987.77, t: 0.22, d: 0.3 }];
+
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + n.t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.04);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      const lbl = document.getElementById('sound-label');
+      if (lbl) lbl.textContent = soundEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+      if (btn) {
+        btn.className = soundEnabled
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-400 text-xs font-bold transition';
+      }
+      if (soundEnabled) playChime('warn');
+    }
+
+    // ==================== TIMER CONTROLS & CUSTOM TIME PICKER ====================
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function syncCustomInputsFromSeconds(sec) {
+      const mEl = document.getElementById('custom-min');
+      const sEl = document.getElementById('custom-sec');
+      const pill = document.getElementById('configured-time-pill');
+      if (mEl) mEl.value = String(Math.floor(sec / 60));
+      if (sEl) sEl.value = String(sec % 60);
+      if (pill) pill.textContent = formatMMSS(sec);
+    }
+
+    function highlightPresetButton(sec) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const min = Number(btn.getAttribute('data-min')) || 0;
+        const active = !isBreakMode && sec === min * 60;
+        btn.className = active
+          ? 'preset-btn py-2.5 rounded-xl bg-gold-500 text-slate-950 border-2 border-gold-300 shadow transition'
+          : 'preset-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition';
+      });
+    }
+
+    function selectPresetMinutes(minutes) {
+      stopIntervalOnly();
+      isBreakMode = false;
+      configuredSeconds = Math.max(60, Number(minutes) * 60);
+      remainingSeconds = configuredSeconds;
+      sSet('ai_seminar_timer_sec', String(configuredSeconds));
+      syncCustomInputsFromSeconds(configuredSeconds);
+      highlightPresetButton(configuredSeconds);
+      renderTimerDisplay();
+      showToast(`ตั้งเวลาจับเวลาเป็น ${minutes} นาทีเรียบร้อยแล้ว`, 'info');
+    }
+
+    function applyCustomTime(e) {
+      e.preventDefault();
+      const mins = Math.max(0, Math.min(180, parseInt(document.getElementById('custom-min')?.value, 10) || 0));
+      const secs = Math.max(0, Math.min(59, parseInt(document.getElementById('custom-sec')?.value, 10) || 0));
+      const total = (mins * 60) + secs;
+      if (total <= 0) {
+        showToast('กรุณาระบุเวลามากกว่า 0 วินาทีครับ', 'warning');
+        return;
+      }
+      stopIntervalOnly();
+      isBreakMode = false;
+      configuredSeconds = total;
+      remainingSeconds = total;
+      sSet('ai_seminar_timer_sec', String(configuredSeconds));
+      syncCustomInputsFromSeconds(configuredSeconds);
+      highlightPresetButton(configuredSeconds);
+      renderTimerDisplay();
+      showToast(`ตั้งเวลาเองเป็น ${formatMMSS(total)} นาทีเรียบร้อยแล้ว`, 'success');
+    }
+
+    function startTransitionBreak() {
+      ensureAudioCtx();
+      stopIntervalOnly();
+      isBreakMode = true;
+      remainingSeconds = 120; // พักเดินย้ายโต๊ะ 2 นาที
+      highlightPresetButton(-1);
+      renderTimerDisplay();
+      toggleTimer();
+      showToast('🚶 เริ่มนับถอยหลังพักเดินเปลี่ยนโต๊ะ 2 นาที', 'info');
+    }
+
+    function adjustLiveSeconds(delta) {
+      remainingSeconds = Math.max(0, remainingSeconds + delta);
+      if (remainingSeconds > configuredSeconds && !isBreakMode) {
+        configuredSeconds = remainingSeconds;
+        syncCustomInputsFromSeconds(configuredSeconds);
+      }
+      renderTimerDisplay();
+      const sign = delta > 0 ? '+' : '';
+      showToast(`ปรับเวลา ${sign}${Math.round(delta / 60)} นาที`, 'info');
+    }
+
+    function stopIntervalOnly() {
+      isRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleTimer() {
+      ensureAudioCtx();
+      if (isRunning) {
+        stopIntervalOnly();
+        renderTimerDisplay();
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        remainingSeconds = isBreakMode ? 120 : configuredSeconds;
+      }
+      isRunning = true;
+      renderTimerDisplay();
+      timerInterval = setInterval(onTimerTick, 1000);
+    }
+
+    function resetTimer() {
+      stopIntervalOnly();
+      isBreakMode = false;
+      remainingSeconds = configuredSeconds;
+      highlightPresetButton(configuredSeconds);
+      renderTimerDisplay();
+    }
+
+    function onTimerTick() {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+      }
+
+      // เตือนเสียงเบาๆ ตอนเหลือ 2 นาที และ 1 นาที
+      if (!isBreakMode && (remainingSeconds === 120 || remainingSeconds === 60)) {
+        playChime('warn');
+        showToast(`⏳ เหลือเวลาอีก ${remainingSeconds / 60} นาทีในรอบที่ ${currentRound}`, 'warning');
+      }
+
+      renderTimerDisplay();
+
+      if (remainingSeconds <= 0) {
+        stopIntervalOnly();
+        playChime('finish');
+        renderTimerDisplay();
+
+        const autoRotate = document.getElementById('chk-auto-rotate')?.checked;
+        if (isBreakMode) {
+          isBreakMode = false;
+          remainingSeconds = configuredSeconds;
+          highlightPresetButton(configuredSeconds);
+          renderTimerDisplay();
+          showToast('🔔 หมดเวลาพักเปลี่ยนโต๊ะแล้ว พร้อมเริ่มรอบถัดไป!', 'success');
+        } else if (autoRotate && currentRound < 5) {
+          const nextR = currentRound + 1;
+          selectRoundLocal(nextR);
+          syncRoundToServer(nextR);
+          remainingSeconds = configuredSeconds;
+          renderTimerDisplay();
+          showToast(`🔔 หมดเวลารอบที่ ${nextR - 1} — สลับและซิงค์เป็นรอบที่ ${nextR}/5 อัตโนมัติแล้ว!`, 'success');
+        } else {
+          showToast(`🔔 หมดเวลารอบที่ ${currentRound}/5 แล้วครับ!`, 'warning');
+        }
+      }
+    }
+
+    function renderTimerDisplay() {
+      const disp = document.getElementById('timer-display');
+      const prog = document.getElementById('timer-progress');
+      const card = document.getElementById('timer-card');
+      const statusTxt = document.getElementById('timer-status-text');
+      const phaseBadge = document.getElementById('phase-badge');
+      const subMsg = document.getElementById('timer-sub-message');
+      const btn = document.getElementById('btn-start-pause');
+
+      const baseTotal = isBreakMode ? 120 : Math.max(1, configuredSeconds);
+      const pct = Math.max(0, Math.min(100, (remainingSeconds / baseTotal) * 100));
+
+      if (disp) disp.textContent = formatMMSS(remainingSeconds);
+      if (prog) prog.style.width = `${pct.toFixed(1)}%`;
+
+      // เปลี่ยนสีตามความเร่งด่วน
+      const isDone = remainingSeconds <= 0;
+      const isCritical = !isDone && remainingSeconds <= 60;
+      const isWarning = !isDone && !isCritical && remainingSeconds <= 120;
+
+      card.classList.remove('border-white/15', 'border-amber-400', 'border-rose-500', 'border-sky-400', 'urgent-ring');
+      disp.classList.remove('text-white', 'text-amber-300', 'text-rose-400', 'text-sky-300');
+
+      if (isBreakMode) {
+        card.classList.add('border-sky-400');
+        disp.classList.add('text-sky-300');
+        phaseBadge.textContent = '🚶 พักเดินเปลี่ยนโต๊ะฐาน';
+        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-sky-600 text-white text-xs sm:text-sm font-extrabold';
+        subMsg.textContent = 'เชิญทุกกลุ่มเดินย้ายไปยังโต๊ะฐานถัดไปตามแผนผังด้านล่างครับ';
+      } else if (isDone) {
+        card.classList.add('border-rose-500', 'urgent-ring');
+        disp.classList.add('text-rose-400');
+        phaseBadge.textContent = '🔔 หมดเวลาประจำรอบแล้ว';
+        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
+        subMsg.textContent = currentRound < 5
+          ? `กดบันทึกประเด็นที่ค้างอยู่ แล้วเตรียมหมุนเวียนไปยังรอบที่ ${currentRound + 1} / 5`
+          : 'ครบทั้ง 5 รอบหมุนเวียนแล้ว ขอขอบคุณทุกกลุ่มครับ!';
+      } else if (isCritical) {
+        card.classList.add('border-rose-500', 'urgent-ring');
+        disp.classList.add('text-rose-400');
+        phaseBadge.textContent = '⚠️ เหลือเวลาไม่ถึง 1 นาที!';
+        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
+        subMsg.textContent = 'เร่งกดปุ่ม “บันทึกประเด็นปัญหา” เพื่อไม่ให้กดชนกันวินาทีสุดท้ายครับ';
+      } else if (isWarning) {
+        card.classList.add('border-amber-400');
+        disp.classList.add('text-amber-300');
+        phaseBadge.textContent = '⏳ ใกล้หมดเวลา (เหลือไม่ถึง 2 นาที)';
+        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold';
+        subMsg.textContent = 'กรุณาสรุปประเด็นที่เหลือและทยอยกดบันทึกส่งเข้าระบบได้เลยครับ';
+      } else {
+        card.classList.add('border-white/15');
+        disp.classList.add('text-white');
+        phaseBadge.textContent = '☀️ ช่วงระดมสมองกลุ่มย่อย';
+        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-navy-700 border border-blue-400/50 text-gold-300 text-xs sm:text-sm font-extrabold';
+        subMsg.textContent = 'ระดมสมองประเด็นปัญหาในหมวดประจำโต๊ะ (ส่งทีละ 1 ประเด็นผ่านหน้าใบงานเช้า)';
+      }
+
+      if (statusTxt) {
+        statusTxt.textContent = isRunning
+          ? '● กำลังนับถอยหลัง...'
+          : (isDone ? 'หมดเวลาแล้ว' : `พักไว้ (ตั้งไว้ ${formatMMSS(baseTotal)})`);
+      }
+
+      if (btn) {
+        btn.className = isRunning
+          ? 'inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 text-base sm:text-lg font-extrabold shadow-lg transition min-w-[165px]'
+          : 'inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-base sm:text-lg font-extrabold shadow-lg transition min-w-[165px]';
+        btn.innerHTML = `<i data-lucide="${isRunning ? 'pause' : 'play'}" class="w-5 h-5"></i><span>${isRunning ? 'พักชั่วคราว' : (remainingSeconds < baseTotal && remainingSeconds > 0 ? 'จับเวลาต่อ' : 'เริ่มจับเวลา')}</span>`;
+      }
+      refreshIcons();
+    }
+
+    // ==================== 5-GROUP ROUND SYNC WITH GOOGLE SHEETS ====================
+    function selectRoundLocal(r) {
+      currentRound = Math.max(1, Math.min(5, Number(r) || 1));
+      renderRoundControls();
+      renderTablesBoard();
+    }
+
+    function renderRoundControls() {
+      const box = document.getElementById('round-buttons');
+      const pill = document.getElementById('round-pill');
+      const boardTitle = document.getElementById('board-round-title');
+      const syncTxt = document.getElementById('btn-sync-round-text');
+      const srvTag = document.getElementById('server-round-tag');
+
+      if (pill) pill.textContent = `รอบที่ ${currentRound} / 5`;
+      if (boardTitle) boardTitle.textContent = `รอบที่ ${currentRound} / 5`;
+      if (syncTxt) syncTxt.textContent = `📢 ซิงค์รอบที่ ${currentRound} ขึ้นบัตรทุกคน`;
+      if (srvTag) srvTag.textContent = `เวทีจริง: รอบ ${serverRound}/5`;
+
+      if (box) {
+        box.innerHTML = [1, 2, 3, 4, 5].map(r => {
+          const isCur = r === currentRound;
+          const isSrv = r === serverRound;
+          return `
+            <button type="button" onclick="selectRoundLocal(${r})" class="py-2 rounded-xl border font-extrabold text-xs transition ${
+              isCur
+                ? 'bg-gold-500 border-gold-300 text-slate-950 shadow'
+                : 'bg-white/5 hover:bg-white/15 border-white/15 text-slate-200'
+            }">
+              <div>รอบ ${r}</div>
+              <div class="text-[9px] font-bold ${isCur ? 'text-slate-900' : (isSrv ? 'text-emerald-400' : 'text-slate-500')}">
+                ${isSrv ? '● ออนไลน์' : 'เลือก'}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTablesBoard() {
+      const grid = document.getElementById('tables-grid');
+      const totalPill = document.getElementById('morning-total-pill');
+      if (!grid) return;
+
+      if (totalPill) {
+        totalPill.textContent = `ยอดประเด็นช่วงเช้าทั้งหมด: ${morningIssues.length} ข้อ`;
+      }
+
+      grid.innerHTML = TOPICS.map(t => {
+        // คำนวณว่าในรอบปัจจุบัน กลุ่มไหนนั่งอยู่ที่โต๊ะ/หมวด t.no
+        // สูตรเดียวกับ portal.html: table = ((group - 1 + (round - 1)) % 5) + 1
+        // ย้อนกลับหากลุ่ม: group = ((table - 1 - (round - 1) + 5) % 5) + 1
+        const sittingGroup = (((t.no - 1 - (currentRound - 1) + 5) % 5) + 1);
+        const nextTableForGroup = (((sittingGroup - 1 + currentRound) % 5) + 1);
+        const cfgObj = groupConfigs.find(g => Number(g.groupNo) === t.no);
+        const countInCat = morningIssues.filter(i => Number(i.categoryNo) === t.no).length;
+
+        return `
+          <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 space-y-2 flex flex-col justify-between" style="border-top: 4px solid ${t.color};">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-white" style="background:${t.color};">โต๊ะ/หมวด ${t.no}</span>
+                <span class="font-mono text-[11px] font-bold text-emerald-300">${countInCat} ข้อ</span>
+              </div>
+              <p class="text-xs font-extrabold text-white leading-snug pt-0.5">${escapeHtml(t.short)}</p>
+              ${cfgObj && cfgObj.experts ? `<p class="text-[10.5px] text-amber-200/85 truncate">⭐ ${escapeHtml(cfgObj.experts)}</p>` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-1">
+              <span class="px-2.5 py-1 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 font-extrabold text-xs">
+                👥 กลุ่มที่ ${sittingGroup}
+              </span>
+              ${currentRound < 5 ? `<span class="text-[10px] text-slate-400 font-semibold">รอบหน้า → โต๊ะ ${nextTableForGroup}</span>` : `<span class="text-[10px] text-emerald-400 font-bold">รอบสุดท้าย ✓</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchLiveWorkshopStatus() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status');
+      const ts = Date.now();
+      try {
+        const [cfgRes, wsRes] = await Promise.all([
+          fetch(`${API_URL}?action=getWorkshopConfig&_t=${ts}`, { cache: 'no-store' }),
+          fetch(`${API_URL}?action=getWorkshopData&_t=${ts}`, { cache: 'no-store' }).catch(() => null)
+        ]);
+        if (cfgRes.ok) {
+          const cfgJson = await cfgRes.json();
+          if (cfgJson.status === 'success' && cfgJson.data) {
+            const srvR = Math.max(1, Math.min(5, Number(cfgJson.data.currentRound) || 1));
+            if (groupConfigs.length === 0) currentRound = srvR;
+            serverRound = srvR;
+            groupConfigs = Array.isArray(cfgJson.data.groups) ? cfgJson.data.groups : [];
+          }
+        }
+        if (wsRes && wsRes.ok) {
+          const wsJson = await wsRes.json().catch(() => null);
+          if (wsJson && wsJson.status === 'success' && Array.isArray(wsJson.data?.issues)) {
+            morningIssues = wsJson.data.issues;
+          }
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0';
+        if (txt) {
+          const nowStr = new Date().toLocaleTimeString('th-TH', { hour12: false, timeZone: 'Asia/Bangkok' });
+          txt.textContent = `ซิงค์ล่าสุด ${nowStr} น. • รอบบนเวที ${serverRound}/5`;
+        }
+        renderRoundControls();
+        renderTablesBoard();
+      } catch (err) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block shrink-0';
+        if (txt) txt.textContent = 'ใช้งานโหมดออฟไลน์ (ตัวจับเวลายังทำงานปกติ)';
+      }
+    }
+
+    async function syncRoundToServer(targetRound) {
+      const btn = document.getElementById('btn-sync-round');
+      const lbl = document.getElementById('btn-sync-round-text');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = `กำลังซิงค์รอบที่ ${targetRound}...`;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'setWorkshopRound', currentRound: targetRound })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'ซิงค์ไม่สำเร็จ');
+        serverRound = targetRound;
+        currentRound = targetRound;
+        renderRoundControls();
+        renderTablesBoard();
+        showToast(`📢 ซิงค์ปลดล็อกรอบที่ ${targetRound}/5 ขึ้นมือถือทุกคนแล้ว!`, 'success');
+      } catch (err) {
+        showToast('ซิงค์รอบไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = `📢 ซิงค์รอบที่ ${currentRound} ขึ้นบัตรทุกคน`;
+      }
+    }
+
+    // ==================== FULLSCREEN, TOAST & ESCAPE ====================
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      } catch (e) {}
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-400 text-slate-950',
+        info: 'bg-navy-800 text-white border border-gold-400/50'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+  </script>
+</body>
+</html>
