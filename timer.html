@@ -13,18 +13,20 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Prompt', 'sans-serif'] },
-          colors: {
-            navy: { 700: '#1E3A8A', 800: '#172554', 900: '#0F172A' },
-            maroon: { 600: '#9F1239', 700: '#881337', 800: '#6B0F2A' },
-            gold: { 300: '#FDE68A', 400: '#F3D478', 500: '#D4AF37' }
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Prompt', 'sans-serif'] },
+            colors: {
+              navy: { 700: '#1E3A8A', 800: '#172554', 900: '#0F172A' },
+              maroon: { 600: '#9F1239', 700: '#881337', 800: '#6B0F2A' },
+              gold: { 300: '#FDE68A', 400: '#F3D478', 500: '#D4AF37' }
+            }
           }
         }
-      }
-    };
+      };
+    }
   </script>
 
   <!-- Lucide Icons -->
@@ -63,6 +65,14 @@
 
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    @keyframes alertPopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .alert-pop {
+      animation: alertPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="stage-dark-bg text-slate-100 min-h-screen flex flex-col">
@@ -74,24 +84,31 @@
         <i data-lucide="timer" class="w-5 h-5 text-gold-300"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">จับเวลากิจกรรมกลุ่มย่อย (World Café) — AI คู่หูจราจร</h1>
-        <div class="flex items-center gap-2 text-[11px] text-slate-400">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
-          <span id="sync-status" class="truncate">กำลังเชื่อมต่อฐานข้อมูลกลุ่ม...</span>
-        </div>
+        <h1 class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">
+          จอจับเวลากลุ่มย่อย &amp; ประกาศด่วน • AI คู่หูจราจร
+        </h1>
+        <p class="text-[11px] text-slate-400 truncate">
+          ศูนย์บริหารงานจราจร ตร. (ศจร.ตร.) • 30 พ.ย. – 2 ธ.ค. 2569
+        </p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <!-- นาฬิกาเวลาจริง -->
-      <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs sm:text-sm font-bold text-gold-300">
-        <span id="live-clock">--:--:--</span> น.
+      <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs sm:text-sm font-extrabold text-gold-300">
+        🕒 <span id="live-clock">--:--:--</span> น.
       </div>
 
-      <!-- ปุ่มเปิด/ปิดเสียงเตือน -->
-      <button type="button" id="btn-sound" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition">
-        <i data-lucide="volume-2" class="w-4 h-4"></i>
+      <!-- เปิด/ปิดเสียงกระดิ่ง -->
+      <button type="button" id="btn-sound" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition" title="เปิดหรือปิดเสียงกระดิ่งเตือน">
+        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
         <span id="sound-label">เสียง: เปิด</span>
+      </button>
+
+      <!-- ปุ่มเปิดหน้าต่างประกาศด่วนขึ้นจอโปรเจกเตอร์ -->
+      <button type="button" onclick="openAnnounceComposer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-300/60 text-white text-xs font-extrabold shadow transition" title="เปิดหน้าประกาศด่วนขึ้นจอ (กด A)">
+        <i data-lucide="megaphone" class="w-4 h-4 text-gold-300"></i>
+        <span>ประกาศด่วน</span>
       </button>
 
       <!-- ทดสอบเสียงกระดิ่ง -->
@@ -106,6 +123,23 @@
       </button>
     </div>
   </header>
+
+  <!-- ==================== แถบประกาศปักหมุดด้านบน (ไม่บังตัวเลขจับเวลา) ==================== -->
+  <div id="announce-pinned-bar" class="hidden shrink-0 bg-gradient-to-r from-amber-500 via-gold-400 to-amber-500 text-slate-950 px-4 sm:px-6 py-2 border-b-2 border-amber-200 shadow-md">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-gold-300 text-[11px] font-extrabold shrink-0">📢 ประกาศ</span>
+        <p id="announce-pinned-text" class="text-xs sm:text-base font-extrabold truncate"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="promotePinnedToFullscreen()" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-900 text-gold-300 text-[11px] font-bold transition">ขยายเต็มจอ</button>
+        <button type="button" onclick="openAnnounceComposer()" class="px-2.5 py-1 rounded-lg bg-white/60 hover:bg-white text-slate-950 text-[11px] font-bold transition">แก้ไข</button>
+        <button type="button" onclick="clearPinnedAnnouncement()" class="p-1 rounded-lg bg-slate-950/15 hover:bg-slate-950/30 text-slate-950 transition" title="ปิดแถบประกาศ">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MAIN STAGE WORKSPACE ==================== -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-5">
@@ -204,7 +238,7 @@
               <span class="font-mono font-bold text-slate-400">:</span>
               <div class="w-24 relative">
                 <input type="number" id="custom-sec" min="0" max="59" value="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-mono text-base font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-gold-400" />
-                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">วิ</span>
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">วิ</span>
               </div>
               <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shrink-0 transition">
                 ตั้งเวลา
@@ -262,7 +296,7 @@
           <span id="morning-total-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
             ยอดประเด็นช่วงเช้าทั้งหมด: 0 ข้อ
           </span>
-          <span class="hidden sm:inline">คีย์ลัด: <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Space</kbd> เริ่ม/พัก • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">R</kbd> รีเซ็ต • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">F</kbd> เต็มจอ</span>
+          <span class="hidden sm:inline">คีย์ลัด: <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Space</kbd> เริ่ม/พัก • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">A</kbd> ประกาศ • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">R</kbd> รีเซ็ต • <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">F</kbd> เต็มจอ</span>
         </div>
       </div>
 
@@ -272,8 +306,106 @@
     </section>
   </main>
 
+  <!-- ==================== MODAL: พิมพ์ & ส่งประกาศด่วน (Flash Alert Composer) ==================== -->
+  <div id="announce-composer-modal" onclick="closeAnnounceComposer()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="bg-slate-900 text-slate-100 rounded-3xl max-w-xl w-full shadow-2xl border-2 border-gold-400/60 overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-maroon-800 via-navy-800 to-navy-900 border-b border-white/15 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="megaphone" class="w-5 h-5 text-gold-300"></i>
+          <h3 class="font-extrabold text-sm sm:text-base text-white">หน้าประกาศด่วนขึ้นจอโปรเจกเตอร์</h3>
+        </div>
+        <button type="button" onclick="closeAnnounceComposer()" class="p-1.5 rounded-lg hover:bg-white/15 text-slate-300 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="showFullscreenAnnouncement(event)" class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm">
+        <!-- ปุ่มข้อความด่วนสำเร็จรูป -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-gold-300">เลือกข้อความสำเร็จรูป (แตะแล้วแก้รายละเอียดเพิ่มได้):</p>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="fillAnnouncePreset('🚶 เปลี่ยนโต๊ะฐาน', 'หมดเวลารอบนี้แล้ว ขอเชิญทุกกลุ่มเดินหมุนเวียนไปยังโต๊ะฐานถัดไปตามแผนผังครับ', 'amber')" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 transition">🚶 เปลี่ยนโต๊ะ</button>
+            <button type="button" onclick="fillAnnouncePreset('⏳ เตือนใกล้หมดเวลา', 'เหลือเวลาอีก 2 นาทีสุดท้าย กรุณาทยอยกดบันทึกประเด็นที่ค้างอยู่เข้าระบบครับ', 'rose')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 transition">⏳ เหลือ 2 นาที</button>
+            <button type="button" onclick="fillAnnouncePreset('☕ พักรับประทานอาหารว่าง', 'ขอเชิญทุกท่านพักรับประทานอาหารว่างและเครื่องดื่ม 15 นาที แล้วกลับมาพร้อมกันในห้องประชุมครับ', 'emerald')" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 transition">☕ พักเบรก</button>
+            <button type="button" onclick="fillAnnouncePreset('🍽️ พักรับประทานอาหารกลางวัน', 'ขอเชิญทุกท่านพักรับประทานอาหารกลางวัน และกลับมาพร้อมกันช่วงบ่ายเวลา 13.30 น. ครับ', 'emerald')" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 transition">🍽️ พักกลางวัน</button>
+            <button type="button" onclick="fillAnnouncePreset('🚗 ประชาสัมพันธ์ขยับรถ', 'ขอความกรุณาเจ้าของรถยนต์ทะเบียน ............... กรุณาขยับรถด้วยครับ ขอบคุณครับ', 'rose')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 transition">🚗 ขยับรถ</button>
+            <button type="button" onclick="fillAnnouncePreset('📘 กิจกรรมช่วงบ่าย (Q&A)', 'ช่วงบ่ายขอเชิญทุกกลุ่มนั่งประจำกลุ่มเดิม เพื่อจัดทำคำตอบ Q&A เฉพาะหมวดหลักของกลุ่มครับ', 'sky')" class="px-2.5 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 transition">📘 ช่วงบ่าย Q&amp;A</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label for="ann-title" class="block text-xs font-bold text-slate-300 mb-1">หัวข้อประกาศ</label>
+            <input type="text" id="ann-title" value="📢 ประกาศประชาสัมพันธ์" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-bold focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          </div>
+          <div>
+            <label for="ann-theme" class="block text-xs font-bold text-slate-300 mb-1">โทนสีประกาศ</label>
+            <select id="ann-theme" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/20 text-white font-bold focus:outline-none focus:ring-2 focus:ring-gold-400">
+              <option value="amber">🟡 ทอง (เด่นชัด)</option>
+              <option value="rose">🔴 แดง (ด่วนมาก)</option>
+              <option value="sky">🔵 น้ำเงิน (ทั่วไป)</option>
+              <option value="emerald">🟢 เขียว (พักเบรก)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="ann-body" class="block text-xs font-bold text-slate-300 mb-1">ข้อความประกาศขึ้นจอใหญ่ *</label>
+          <textarea id="ann-body" rows="3" required placeholder="พิมพ์ข้อความที่ต้องการประกาศให้ทุกคนในห้องประชุมเห็นชัดเจน..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-white/20 text-white text-sm sm:text-base font-semibold leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold-400"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+          <button type="button" onclick="pinAnnouncementToTopBar()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-200 text-xs font-extrabold transition">
+            <i data-lucide="pin" class="w-3.5 h-3.5"></i> ปักหมุดแถบบน (ไม่บังเวลา)
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAnnounceComposer()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">ยกเลิก</button>
+            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-maroon-700 hover:from-rose-500 hover:to-maroon-600 text-white text-xs sm:text-sm font-extrabold shadow-lg transition">
+              <i data-lucide="tv" class="w-4 h-4 text-gold-300"></i> ฉายประกาศเต็มจอทันที 🔔
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN ANNOUNCEMENT OVERLAY (หน้าประกาศเต็มจอกลางห้อง) ==================== -->
+  <div id="announce-stage-overlay" class="hidden fixed inset-0 z-[60] bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-5 sm:p-10 text-center">
+    <div id="announce-stage-card" class="alert-pop max-w-5xl w-full rounded-[32px] border-4 border-gold-400 bg-gradient-to-br from-navy-900 via-slate-900 to-maroon-800 p-7 sm:p-12 shadow-2xl space-y-6 relative overflow-hidden">
+      <!-- แถบสถานะบนการ์ดประกาศ -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <span id="ann-stage-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500 text-slate-950 font-extrabold shadow">
+          📢 ประกาศประชาสัมพันธ์
+        </span>
+        <div class="flex items-center gap-2 font-mono font-bold text-slate-200">
+          <span class="px-3 py-1 rounded-xl bg-black/40 border border-white/15">⏱️ เหลือ <span id="ann-stage-timer">15:00</span></span>
+          <span class="px-3 py-1 rounded-xl bg-black/40 border border-white/15"><span id="ann-stage-clock">--:--:--</span> น.</span>
+        </div>
+      </div>
+
+      <!-- เนื้อหาประกาศขนาดยักษ์อ่านชัดจากหลังห้อง -->
+      <div class="py-4 sm:py-8">
+        <p id="ann-stage-text" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-snug tracking-tight whitespace-pre-line break-words drop-shadow-lg"></p>
+      </div>
+
+      <!-- ปุ่มควบคุมใต้ประกาศ -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-white/15">
+        <button type="button" onclick="playChime('finish')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-gold-300 text-xs sm:text-sm font-bold transition">
+          🔔 กดเสียงกระดิ่งอีกครั้ง
+        </button>
+        <button type="button" onclick="convertFullscreenToPinned()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition">
+          📌 ย่อเป็นแถบด้านบน
+        </button>
+        <button type="button" onclick="closeFullscreenAnnouncement()" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-2xl bg-white hover:bg-gold-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+          ✕ ปิดหน้าประกาศ (Esc)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
-  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
   <script>
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyzFnUSHX2NoQ7jDrhtsd9pcOJPkyVjwLzn8RXkFltz6NfxLgGrzE-aqMKJT8HXH2eq/exec";
@@ -303,8 +435,18 @@
     let serverRound = 1;
     let morningIssues = [];
     let groupConfigs = [];
+    let hasSyncedInitialRound = false;
+
+    // ==================== ANNOUNCEMENT STATE ====================
+    let lastAnnouncement = { title: '📢 ประกาศประชาสัมพันธ์', body: '', theme: 'amber' };
 
     // ==================== INITIALIZATION ====================
+    function refreshIcons() {
+      try {
+        if (window.lucide) lucide.createIcons();
+      } catch (e) {}
+    }
+
     function initTimerApp() {
       updateClock();
       setInterval(updateClock, 1000);
@@ -324,11 +466,19 @@
 
       // คีย์ลัดสำหรับคุมหน้าเวที
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeFullscreenAnnouncement();
+          closeAnnounceComposer();
+          return;
+        }
         const tag = (e.target && e.target.tagName || '').toUpperCase();
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (e.key === ' ') {
           e.preventDefault();
           toggleTimer();
+        } else if (e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          openAnnounceComposer();
         } else if (e.key === 'r' || e.key === 'R') {
           e.preventDefault();
           resetTimer();
@@ -337,33 +487,25 @@
           toggleFullscreen();
         }
       });
+
+      // โหลดข้อความประกาศที่ปักหมุดค้างไว้ (ถ้ามี)
+      const savedPin = sGet('ai_seminar_pinned_ann', '');
+      if (savedPin) {
+        const pinTextEl = document.getElementById('announce-pinned-text');
+        if (pinTextEl) pinTextEl.textContent = savedPin;
+        document.getElementById('announce-pinned-bar')?.classList.remove('hidden');
+      }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initTimerApp);
-    } else {
-      initTimerApp();
-    }
-
-    function refreshIcons() {
-      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
-    }
-
-    function updateClock() {
-      const el = document.getElementById('live-clock');
-      if (!el) return;
-      el.textContent = new Date().toLocaleTimeString('th-TH', {
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok'
-      });
-    }
-
-    // ==================== WEB AUDIO CHIMES (ไม่ต้องใช้ไฟล์เสียงภายนอก) ====================
+    // ==================== AUDIO CHIME (WEB AUDIO API) ====================
     function ensureAudioCtx() {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
         return audioCtx;
       } catch (e) {
         return null;
@@ -377,8 +519,16 @@
       try {
         const now = ctx.currentTime;
         const notes = kind === 'finish'
-          ? [{ f: 880, t: 0, d: 0.25 }, { f: 1174.66, t: 0.26, d: 0.25 }, { f: 880, t: 0.55, d: 0.25 }, { f: 1174.66, t: 0.82, d: 0.55 }]
-          : [{ f: 784, t: 0, d: 0.2 }, { f: 987.77, t: 0.22, d: 0.3 }];
+          ? [
+              { f: 880, t: 0, d: 0.25 },
+              { f: 1174.66, t: 0.26, d: 0.25 },
+              { f: 880, t: 0.55, d: 0.25 },
+              { f: 1174.66, t: 0.82, d: 0.55 }
+            ]
+          : [
+              { f: 784, t: 0, d: 0.2 },
+              { f: 987.77, t: 0.22, d: 0.3 }
+            ];
 
         notes.forEach(n => {
           const osc = ctx.createOscillator();
@@ -386,7 +536,7 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(n.f, now + n.t);
           gain.gain.setValueAtTime(0.001, now + n.t);
-          gain.gain.exponentialRampToValueAtTime(0.24, now + n.t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + n.t + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -394,6 +544,16 @@
           osc.stop(now + n.t + n.d + 0.04);
         });
       } catch (e) {}
+    }
+
+    function updateClock() {
+      const timeStr = new Date().toLocaleTimeString('th-TH', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok'
+      });
+      const el = document.getElementById('live-clock');
+      if (el) el.textContent = timeStr;
+      const annClk = document.getElementById('ann-stage-clock');
+      if (annClk) annClk.textContent = timeStr;
     }
 
     function toggleSound() {
@@ -572,48 +732,61 @@
       const pct = Math.max(0, Math.min(100, (remainingSeconds / baseTotal) * 100));
 
       if (disp) disp.textContent = formatMMSS(remainingSeconds);
+      const annTimer = document.getElementById('ann-stage-timer');
+      if (annTimer) annTimer.textContent = formatMMSS(remainingSeconds);
       if (prog) prog.style.width = `${pct.toFixed(1)}%`;
 
-      // เปลี่ยนสีตามความเร่งด่วน
       const isDone = remainingSeconds <= 0;
       const isCritical = !isDone && remainingSeconds <= 60;
       const isWarning = !isDone && !isCritical && remainingSeconds <= 120;
 
-      card.classList.remove('border-white/15', 'border-amber-400', 'border-rose-500', 'border-sky-400', 'urgent-ring');
-      disp.classList.remove('text-white', 'text-amber-300', 'text-rose-400', 'text-sky-300');
+      if (card) card.classList.remove('border-white/15', 'border-amber-400', 'border-rose-500', 'border-sky-400', 'urgent-ring');
+      if (disp) disp.classList.remove('text-white', 'text-amber-300', 'text-rose-400', 'text-sky-300');
 
       if (isBreakMode) {
-        card.classList.add('border-sky-400');
-        disp.classList.add('text-sky-300');
-        phaseBadge.textContent = '🚶 พักเดินเปลี่ยนโต๊ะฐาน';
-        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-sky-600 text-white text-xs sm:text-sm font-extrabold';
-        subMsg.textContent = 'เชิญทุกกลุ่มเดินย้ายไปยังโต๊ะฐานถัดไปตามแผนผังด้านล่างครับ';
+        card?.classList.add('border-sky-400');
+        disp?.classList.add('text-sky-300');
+        if (phaseBadge) {
+          phaseBadge.textContent = '🚶 พักเดินเปลี่ยนโต๊ะฐาน';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full bg-sky-600 text-white text-xs sm:text-sm font-extrabold';
+        }
+        if (subMsg) subMsg.textContent = 'เชิญทุกกลุ่มเดินย้ายไปยังโต๊ะฐานถัดไปตามแผนผังด้านล่างครับ';
       } else if (isDone) {
-        card.classList.add('border-rose-500', 'urgent-ring');
-        disp.classList.add('text-rose-400');
-        phaseBadge.textContent = '🔔 หมดเวลาประจำรอบแล้ว';
-        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
-        subMsg.textContent = currentRound < 5
-          ? `กดบันทึกประเด็นที่ค้างอยู่ แล้วเตรียมหมุนเวียนไปยังรอบที่ ${currentRound + 1} / 5`
-          : 'ครบทั้ง 5 รอบหมุนเวียนแล้ว ขอขอบคุณทุกกลุ่มครับ!';
+        card?.classList.add('border-rose-500', 'urgent-ring');
+        disp?.classList.add('text-rose-400');
+        if (phaseBadge) {
+          phaseBadge.textContent = '🔔 หมดเวลาประจำรอบแล้ว';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
+        }
+        if (subMsg) {
+          subMsg.textContent = currentRound < 5
+            ? `กดบันทึกประเด็นที่ค้างอยู่ แล้วเตรียมหมุนเวียนไปยังรอบที่ ${currentRound + 1} / 5`
+            : 'ครบทั้ง 5 รอบหมุนเวียนแล้ว ขอขอบคุณทุกกลุ่มครับ!';
+        }
       } else if (isCritical) {
-        card.classList.add('border-rose-500', 'urgent-ring');
-        disp.classList.add('text-rose-400');
-        phaseBadge.textContent = '⚠️ เหลือเวลาไม่ถึง 1 นาที!';
-        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
-        subMsg.textContent = 'เร่งกดปุ่ม “บันทึกประเด็นปัญหา” เพื่อไม่ให้กดชนกันวินาทีสุดท้ายครับ';
+        card?.classList.add('border-rose-500', 'urgent-ring');
+        disp?.classList.add('text-rose-400');
+        if (phaseBadge) {
+          phaseBadge.textContent = '⚠️ เหลือเวลาไม่ถึง 1 นาที!';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs sm:text-sm font-extrabold';
+        }
+        if (subMsg) subMsg.textContent = 'เร่งกดปุ่ม “บันทึกประเด็นปัญหา” เพื่อไม่ให้กดชนกันวินาทีสุดท้ายครับ';
       } else if (isWarning) {
-        card.classList.add('border-amber-400');
-        disp.classList.add('text-amber-300');
-        phaseBadge.textContent = '⏳ ใกล้หมดเวลา (เหลือไม่ถึง 2 นาที)';
-        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold';
-        subMsg.textContent = 'กรุณาสรุปประเด็นที่เหลือและทยอยกดบันทึกส่งเข้าระบบได้เลยครับ';
+        card?.classList.add('border-amber-400');
+        disp?.classList.add('text-amber-300');
+        if (phaseBadge) {
+          phaseBadge.textContent = '⏳ ใกล้หมดเวลา (เหลือไม่ถึง 2 นาที)';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold';
+        }
+        if (subMsg) subMsg.textContent = 'กรุณาสรุปประเด็นที่เหลือและทยอยกดบันทึกส่งเข้าระบบได้เลยครับ';
       } else {
-        card.classList.add('border-white/15');
-        disp.classList.add('text-white');
-        phaseBadge.textContent = '☀️ ช่วงระดมสมองกลุ่มย่อย';
-        phaseBadge.className = 'px-3.5 py-1 rounded-full bg-navy-700 border border-blue-400/50 text-gold-300 text-xs sm:text-sm font-extrabold';
-        subMsg.textContent = 'ระดมสมองประเด็นปัญหาในหมวดประจำโต๊ะ (ส่งทีละ 1 ประเด็นผ่านหน้าใบงานเช้า)';
+        card?.classList.add('border-white/15');
+        disp?.classList.add('text-white');
+        if (phaseBadge) {
+          phaseBadge.textContent = '☀️ ช่วงระดมสมองกลุ่มย่อย';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full bg-navy-700 border border-blue-400/50 text-gold-300 text-xs sm:text-sm font-extrabold';
+        }
+        if (subMsg) subMsg.textContent = 'ระดมสมองประเด็นปัญหาในหมวดประจำโต๊ะ (ส่งทีละ 1 ประเด็นผ่านหน้าใบงานเช้า)';
       }
 
       if (statusTxt) {
@@ -648,62 +821,59 @@
       if (pill) pill.textContent = `รอบที่ ${currentRound} / 5`;
       if (boardTitle) boardTitle.textContent = `รอบที่ ${currentRound} / 5`;
       if (syncTxt) syncTxt.textContent = `📢 ซิงค์รอบที่ ${currentRound} ขึ้นบัตรทุกคน`;
-      if (srvTag) srvTag.textContent = `เวทีจริง: รอบ ${serverRound}/5`;
+      if (srvTag) srvTag.textContent = `เวที: รอบ ${serverRound}`;
 
-      if (box) {
-        box.innerHTML = [1, 2, 3, 4, 5].map(r => {
-          const isCur = r === currentRound;
-          const isSrv = r === serverRound;
-          return `
-            <button type="button" onclick="selectRoundLocal(${r})" class="py-2 rounded-xl border font-extrabold text-xs transition ${
-              isCur
-                ? 'bg-gold-500 border-gold-300 text-slate-950 shadow'
-                : 'bg-white/5 hover:bg-white/15 border-white/15 text-slate-200'
-            }">
-              <div>รอบ ${r}</div>
-              <div class="text-[9px] font-bold ${isCur ? 'text-slate-900' : (isSrv ? 'text-emerald-400' : 'text-slate-500')}">
-                ${isSrv ? '● ออนไลน์' : 'เลือก'}
-              </div>
-            </button>
-          `;
-        }).join('');
-      }
+      if (!box) return;
+      box.innerHTML = [1, 2, 3, 4, 5].map(r => {
+        const active = r === currentRound;
+        const isLive = r === serverRound;
+        return `
+          <button type="button" onclick="selectRoundLocal(${r})" class="py-2 rounded-xl text-xs font-extrabold border transition ${
+            active
+              ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow'
+              : 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/15'
+          }">
+            รอบ ${r}${isLive ? ' ●' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getGroupAtTable(tableNo, round) {
+      // ในรอบที่ r: กลุ่ม g นั่งโต๊ะ ((g - 1 + (r - 1)) % 5) + 1
+      // ดังนั้น โต๊ะ t ในรอบที่ r จะมีกลุ่ม ((t - 1 - (r - 1) + 10) % 5) + 1 นั่งอยู่
+      return (((Number(tableNo) - 1 - (Number(round) - 1) + 10) % 5) + 1);
     }
 
     function renderTablesBoard() {
       const grid = document.getElementById('tables-grid');
       const totalPill = document.getElementById('morning-total-pill');
-      if (!grid) return;
-
       if (totalPill) {
         totalPill.textContent = `ยอดประเด็นช่วงเช้าทั้งหมด: ${morningIssues.length} ข้อ`;
       }
+      if (!grid) return;
 
       grid.innerHTML = TOPICS.map(t => {
-        // คำนวณว่าในรอบปัจจุบัน กลุ่มไหนนั่งอยู่ที่โต๊ะ/หมวด t.no
-        // สูตรเดียวกับ portal.html: table = ((group - 1 + (round - 1)) % 5) + 1
-        // ย้อนกลับหากลุ่ม: group = ((table - 1 - (round - 1) + 5) % 5) + 1
-        const sittingGroup = (((t.no - 1 - (currentRound - 1) + 5) % 5) + 1);
-        const nextTableForGroup = (((sittingGroup - 1 + currentRound) % 5) + 1);
-        const cfgObj = groupConfigs.find(g => Number(g.groupNo) === t.no);
-        const countInCat = morningIssues.filter(i => Number(i.categoryNo) === t.no).length;
+        const groupSitting = getGroupAtTable(t.no, currentRound);
+        const cfg = groupConfigs.find(g => Number(g.groupNo) === t.no);
+        const issueCount = morningIssues.filter(m => Number(m.categoryNo) === t.no).length;
 
         return `
-          <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3.5 space-y-2 flex flex-col justify-between" style="border-top: 4px solid ${t.color};">
+          <div class="rounded-2xl bg-slate-950/75 border border-white/15 p-3.5 flex flex-col justify-between gap-2.5 shadow-md" style="border-top: 4px solid ${t.color};">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-1">
                 <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-white" style="background:${t.color};">โต๊ะ/หมวด ${t.no}</span>
-                <span class="font-mono text-[11px] font-bold text-emerald-300">${countInCat} ข้อ</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 font-mono text-[11px] font-bold">${issueCount} ข้อ</span>
               </div>
-              <p class="text-xs font-extrabold text-white leading-snug pt-0.5">${escapeHtml(t.short)}</p>
-              ${cfgObj && cfgObj.experts ? `<p class="text-[10.5px] text-amber-200/85 truncate">⭐ ${escapeHtml(cfgObj.experts)}</p>` : ''}
+              <p class="text-xs sm:text-sm font-extrabold text-white leading-snug pt-0.5">${escapeHtml(t.short)}</p>
+              ${cfg && cfg.experts ? `<p class="text-[10.5px] text-slate-400 truncate">⭐ ${escapeHtml(cfg.experts)}</p>` : ''}
             </div>
 
-            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-1">
-              <span class="px-2.5 py-1 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 font-extrabold text-xs">
-                👥 กลุ่มที่ ${sittingGroup}
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 font-semibold">กลุ่มที่นั่งตอนนี้:</span>
+              <span class="px-2.5 py-1 rounded-xl bg-gold-500 text-slate-950 font-extrabold text-xs shadow-xs">
+                กลุ่มที่ ${groupSitting}
               </span>
-              ${currentRound < 5 ? `<span class="text-[10px] text-slate-400 font-semibold">รอบหน้า → โต๊ะ ${nextTableForGroup}</span>` : `<span class="text-[10px] text-emerald-400 font-bold">รอบสุดท้าย ✓</span>`}
             </div>
           </div>
         `;
@@ -711,67 +881,191 @@
     }
 
     async function fetchLiveWorkshopStatus() {
-      const dot = document.getElementById('sync-dot');
-      const txt = document.getElementById('sync-status');
       const ts = Date.now();
       try {
         const [cfgRes, wsRes] = await Promise.all([
-          fetch(`${API_URL}?action=getWorkshopConfig&_t=${ts}`, { cache: 'no-store' }),
+          fetch(`${API_URL}?action=getWorkshopConfig&_t=${ts}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${API_URL}?action=getWorkshopData&_t=${ts}`, { cache: 'no-store' }).catch(() => null)
         ]);
-        if (cfgRes.ok) {
-          const cfgJson = await cfgRes.json();
-          if (cfgJson.status === 'success' && cfgJson.data) {
-            const srvR = Math.max(1, Math.min(5, Number(cfgJson.data.currentRound) || 1));
-            if (groupConfigs.length === 0) currentRound = srvR;
-            serverRound = srvR;
+
+        if (cfgRes && cfgRes.ok) {
+          const cfgJson = await cfgRes.json().catch(() => null);
+          if (cfgJson && cfgJson.status === 'success' && cfgJson.data) {
+            serverRound = Math.max(1, Math.min(5, Number(cfgJson.data.currentRound) || 1));
             groupConfigs = Array.isArray(cfgJson.data.groups) ? cfgJson.data.groups : [];
+            if (!hasSyncedInitialRound) {
+              currentRound = serverRound;
+              hasSyncedInitialRound = true;
+            }
           }
         }
+
         if (wsRes && wsRes.ok) {
           const wsJson = await wsRes.json().catch(() => null);
-          if (wsJson && wsJson.status === 'success' && Array.isArray(wsJson.data?.issues)) {
-            morningIssues = wsJson.data.issues;
+          if (wsJson && wsJson.status === 'success' && wsJson.data) {
+            morningIssues = Array.isArray(wsJson.data.issues) ? wsJson.data.issues : [];
           }
         }
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0';
-        if (txt) {
-          const nowStr = new Date().toLocaleTimeString('th-TH', { hour12: false, timeZone: 'Asia/Bangkok' });
-          txt.textContent = `ซิงค์ล่าสุด ${nowStr} น. • รอบบนเวที ${serverRound}/5`;
-        }
+
         renderRoundControls();
         renderTablesBoard();
-      } catch (err) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block shrink-0';
-        if (txt) txt.textContent = 'ใช้งานโหมดออฟไลน์ (ตัวจับเวลายังทำงานปกติ)';
-      }
+      } catch (e) {}
     }
 
     async function syncRoundToServer(targetRound) {
+      const r = Math.max(1, Math.min(5, Number(targetRound) || 1));
       const btn = document.getElementById('btn-sync-round');
-      const lbl = document.getElementById('btn-sync-round-text');
+      const txt = document.getElementById('btn-sync-round-text');
       if (btn) btn.disabled = true;
-      if (lbl) lbl.textContent = `กำลังซิงค์รอบที่ ${targetRound}...`;
+      if (txt) txt.textContent = `กำลังซิงค์รอบที่ ${r}...`;
+
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'setWorkshopRound', currentRound: targetRound })
+          body: JSON.stringify({ action: 'setWorkshopRound', currentRound: r })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message || 'ซิงค์ไม่สำเร็จ');
-        serverRound = targetRound;
-        currentRound = targetRound;
+        if (json.status !== 'success') throw new Error(json.message || 'ซิงค์รอบไม่สำเร็จ');
+
+        serverRound = r;
+        currentRound = r;
         renderRoundControls();
         renderTablesBoard();
-        showToast(`📢 ซิงค์ปลดล็อกรอบที่ ${targetRound}/5 ขึ้นมือถือทุกคนแล้ว!`, 'success');
+        showToast(`📢 ซิงค์รอบที่ ${r}/5 ขึ้นบัตรและปลดล็อกใบงานเช้าทุกคนเรียบร้อยแล้ว`, 'success');
       } catch (err) {
         showToast('ซิงค์รอบไม่สำเร็จ: ' + err.message, 'error');
       } finally {
         if (btn) btn.disabled = false;
-        if (lbl) lbl.textContent = `📢 ซิงค์รอบที่ ${currentRound} ขึ้นบัตรทุกคน`;
+        if (txt) txt.textContent = `📢 ซิงค์รอบที่ ${currentRound} ขึ้นบัตรทุกคน`;
       }
+    }
+
+    // ==================== ANNOUNCEMENT SYSTEM (หน้าประกาศเต็มจอ & แถบปักหมุด) ====================
+    function openAnnounceComposer() {
+      const modal = document.getElementById('announce-composer-modal');
+      if (modal) modal.classList.remove('hidden');
+      const bodyEl = document.getElementById('ann-body');
+      if (bodyEl && !bodyEl.value && lastAnnouncement.body) {
+        bodyEl.value = lastAnnouncement.body;
+      }
+      setTimeout(() => bodyEl?.focus(), 60);
+      refreshIcons();
+    }
+
+    function closeAnnounceComposer() {
+      document.getElementById('announce-composer-modal')?.classList.add('hidden');
+    }
+
+    function fillAnnouncePreset(title, body, theme = 'amber') {
+      const tEl = document.getElementById('ann-title');
+      const bEl = document.getElementById('ann-body');
+      const thEl = document.getElementById('ann-theme');
+      if (tEl) tEl.value = title;
+      if (bEl) bEl.value = body;
+      if (thEl) thEl.value = theme;
+      bEl?.focus();
+    }
+
+    function renderFullscreenAnnouncement(title, body, theme = 'amber') {
+      const overlay = document.getElementById('announce-stage-overlay');
+      const card = document.getElementById('announce-stage-card');
+      const badge = document.getElementById('ann-stage-badge');
+      const textEl = document.getElementById('ann-stage-text');
+      if (!overlay || !card || !badge || !textEl) return;
+
+      const themeStyles = {
+        amber: {
+          card: 'alert-pop max-w-5xl w-full rounded-[32px] border-4 border-gold-400 bg-gradient-to-br from-navy-900 via-slate-900 to-maroon-800 p-7 sm:p-12 shadow-2xl space-y-6 relative overflow-hidden',
+          badge: 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500 text-slate-950 font-extrabold shadow'
+        },
+        rose: {
+          card: 'alert-pop max-w-5xl w-full rounded-[32px] border-4 border-rose-400 bg-gradient-to-br from-rose-950 via-maroon-800 to-slate-950 p-7 sm:p-12 shadow-2xl space-y-6 relative overflow-hidden',
+          badge: 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500 text-white font-extrabold shadow'
+        },
+        sky: {
+          card: 'alert-pop max-w-5xl w-full rounded-[32px] border-4 border-sky-400 bg-gradient-to-br from-navy-900 via-navy-800 to-slate-950 p-7 sm:p-12 shadow-2xl space-y-6 relative overflow-hidden',
+          badge: 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400 text-slate-950 font-extrabold shadow'
+        },
+        emerald: {
+          card: 'alert-pop max-w-5xl w-full rounded-[32px] border-4 border-emerald-400 bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 p-7 sm:p-12 shadow-2xl space-y-6 relative overflow-hidden',
+          badge: 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold shadow'
+        }
+      };
+
+      const st = themeStyles[theme] || themeStyles.amber;
+      card.className = st.card;
+      badge.className = st.badge;
+      badge.textContent = title || '📢 ประกาศประชาสัมพันธ์';
+      textEl.textContent = body;
+
+      overlay.classList.remove('hidden');
+      playChime('finish');
+      refreshIcons();
+    }
+
+    function showFullscreenAnnouncement(e) {
+      e.preventDefault();
+      ensureAudioCtx();
+      const title = String(document.getElementById('ann-title')?.value || '').trim() || '📢 ประกาศประชาสัมพันธ์';
+      const body = String(document.getElementById('ann-body')?.value || '').trim();
+      const theme = document.getElementById('ann-theme')?.value || 'amber';
+      if (!body) {
+        showToast('กรุณาพิมพ์ข้อความประกาศก่อนนะครับ', 'warning');
+        return;
+      }
+      lastAnnouncement = { title, body, theme };
+      closeAnnounceComposer();
+      renderFullscreenAnnouncement(title, body, theme);
+    }
+
+    function closeFullscreenAnnouncement() {
+      document.getElementById('announce-stage-overlay')?.classList.add('hidden');
+    }
+
+    function pinAnnouncementToTopBar() {
+      const title = String(document.getElementById('ann-title')?.value || '').trim();
+      const body = String(document.getElementById('ann-body')?.value || '').trim();
+      const theme = document.getElementById('ann-theme')?.value || 'amber';
+      if (!body) {
+        showToast('กรุณาพิมพ์ข้อความประกาศก่อนนะครับ', 'warning');
+        return;
+      }
+      lastAnnouncement = { title: title || '📢 ประกาศ', body, theme };
+      const combined = title ? `${title} — ${body}` : body;
+      const pinTextEl = document.getElementById('announce-pinned-text');
+      if (pinTextEl) pinTextEl.textContent = combined;
+      document.getElementById('announce-pinned-bar')?.classList.remove('hidden');
+      sSet('ai_seminar_pinned_ann', combined);
+      closeAnnounceComposer();
+      playChime('warn');
+      showToast('📌 ปักหมุดข้อความประกาศไว้ที่แถบด้านบนแล้ว', 'success');
+      refreshIcons();
+    }
+
+    function convertFullscreenToPinned() {
+      if (!lastAnnouncement.body) {
+        closeFullscreenAnnouncement();
+        return;
+      }
+      const combined = lastAnnouncement.title ? `${lastAnnouncement.title} — ${lastAnnouncement.body}` : lastAnnouncement.body;
+      const pinTextEl = document.getElementById('announce-pinned-text');
+      if (pinTextEl) pinTextEl.textContent = combined;
+      document.getElementById('announce-pinned-bar')?.classList.remove('hidden');
+      sSet('ai_seminar_pinned_ann', combined);
+      closeFullscreenAnnouncement();
+    }
+
+    function promotePinnedToFullscreen() {
+      const txt = document.getElementById('announce-pinned-text')?.textContent || '';
+      if (!txt) return;
+      renderFullscreenAnnouncement(lastAnnouncement.title || '📢 ประกาศประชาสัมพันธ์', lastAnnouncement.body || txt, lastAnnouncement.theme || 'amber');
+    }
+
+    function clearPinnedAnnouncement() {
+      document.getElementById('announce-pinned-bar')?.classList.add('hidden');
+      sSet('ai_seminar_pinned_ann', '');
     }
 
     // ==================== FULLSCREEN, TOAST & ESCAPE ====================
@@ -805,6 +1099,12 @@
       return String(str || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       })[m]);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTimerApp);
+    } else {
+      initTimerApp();
     }
   </script>
 </body>
